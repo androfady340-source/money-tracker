@@ -165,7 +165,7 @@ export function ChartsSection() {
         {/* Expense Categories Pie */}
         <Card className="card-entrance stagger-1" padding="lg">
           <CardHeader>
-            <CardTitle>توزيع Expenses</CardTitle>
+            <CardTitle>Expense Breakdown</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="h-[300px] flex items-center justify-center">
@@ -214,7 +214,7 @@ export function ChartsSection() {
         {/* Income Categories Pie */}
         <Card className="card-entrance stagger-2" padding="lg">
           <CardHeader>
-            <CardTitle>مصادر Income</CardTitle>
+            <CardTitle>Income Sources</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="h-[300px] flex items-center justify-center">
