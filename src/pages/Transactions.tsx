@@ -24,32 +24,32 @@ export function TransactionsPage() {
       <main className="pt-20 pb-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto relative z-10">
         {/* Header */}
         <div className="mb-8 card-entrance">
-          <h1 className="text-3xl md:text-4xl font-black text-text mb-2">المعاملات</h1>
-          <p className="text-text-muted">إدارة وتتبع جميع حركاتك المالية</p>
+          <h1 className="text-3xl md:text-4xl font-black text-text mb-2">Transactions</h1>
+          <p className="text-text-muted">Manage and track all your financial activity</p>
         </div>
 
         {/* Stats Summary */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6 card-entrance stagger-1">
           <StatCard
-            label="إجمالي المعاملات"
+            label="إجمالي Transactions"
             value={transactions.length}
             icon={<ReceiptText className="h-5 w-5"/>}
             color="gold"
           />
           <StatCard
-            label="الدخل"
+            label="Income"
             value={transactions.filter(t => t.type === 'income').length}
             icon={<TrendingUp className="h-5 w-5"/>}
             color="green"
           />
           <StatCard
-            label="المصروفات"
+            label="Expenses"
             value={transactions.filter(t => t.type === 'expense').length}
             icon={<TrendingDown className="h-5 w-5"/>}
             color="red"
           />
           <StatCard
-            label="هذا الشهر"
+            label="This Month"
             value={transactions.filter(t => {
               const txDate = new Date(t.date)
               const now = new Date()
@@ -91,7 +91,7 @@ function StatCard({ label, value, icon, color }: { label: string; value: number;
       <div className="flex items-center justify-between">
         <div>
           <p className="text-xs text-text-muted font-medium">{label}</p>
-          <p className="text-2xl font-black text-text mt-1">{value.toLocaleString('ar-EG')}</p>
+          <p className="text-2xl font-black text-text mt-1">{value.toLocaleString('en-US')}</p>
         </div>
         <div className="rounded-xl bg-white/5 p-3 text-green-300">{icon}</div>
       </div>
