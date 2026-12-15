@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { Wallet, ArrowLeftRight, Target, Settings, Menu, X, Sun, Moon } from 'lucide-react'
+import { Wallet, ArrowLeftRight, Target, Settings, Menu, X } from 'lucide-react'
 import { Button } from '../ui/Button'
 import { cn } from '../../lib/utils'
 
@@ -14,8 +14,6 @@ const NAV_ITEMS = [
 export function Navbar() {
   const location = useLocation()
   const [open, setOpen] = useState(false)
-  const [isDark, setIsDark] = useState(true)
-  const toggleTheme = () => setIsDark(current => { document.documentElement.classList.toggle('light-mode', current); return !current })
   return <>
     {open && <button className="fixed inset-0 z-40 bg-black/65 backdrop-blur-sm lg:hidden" onClick={() => setOpen(false)} aria-label="إغلاق القائمة"/>}
     <nav className="fixed inset-x-0 top-0 z-50 border-b border-green-100/10 bg-[#080e0b]/85 shadow-[0_12px_45px_rgba(0,0,0,.18)] backdrop-blur-2xl">
@@ -29,7 +27,6 @@ export function Navbar() {
         </div>
         <div className="flex items-center gap-2">
           <div className="hidden items-center gap-2 rounded-full border border-green-300/15 bg-green-300/[.06] px-3 py-2 text-xs font-semibold text-green-200 sm:flex"><span className="h-1.5 w-1.5 rounded-full bg-green-300"/> مساحة خاصة</div>
-          <Button variant="ghost" size="sm" onClick={toggleTheme} className="p-2" aria-label="تغيير المظهر">{isDark?<Sun className="h-4 w-4"/>:<Moon className="h-4 w-4"/>}</Button>
           <Button variant="ghost" size="sm" onClick={() => setOpen(!open)} className="p-2 lg:hidden" aria-label="القائمة">{open?<X className="h-5 w-5"/>:<Menu className="h-5 w-5"/>}</Button>
         </div>
       </div>
