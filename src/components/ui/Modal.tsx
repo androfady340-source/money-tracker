@@ -17,12 +17,15 @@ interface ModalProps {
 export function Modal({ isOpen, onClose, title, description, children, size = 'md', showCloseButton = true }: ModalProps) {
   useEffect(() => {
     if (!isOpen) return
+
     const previousOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
+
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onClose()
     }
     window.addEventListener('keydown', handleKeyDown)
+
     return () => {
       document.body.style.overflow = previousOverflow
       window.removeEventListener('keydown', handleKeyDown)
@@ -40,22 +43,26 @@ export function Modal({ isOpen, onClose, title, description, children, size = 'm
   }
 
   return createPortal(
-    <>
-      <button type="button" aria-label="Close dialog" tabIndex={-1} className="fixed inset-0 z-[9998] cursor-default bg-black/80 backdrop-blur-md" onClick={onClose} />
-      <div className="fixed inset-0 z-[9999] flex items-start justify-center overflow-y-auto overscroll-contain p-3 sm:p-6">
+    <div
+      className="fixed inset-0 z-[10000] overflow-x-hidden overflow-y-auto overscroll-contain bg-black/80 backdrop-blur-md"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) onClose()
+      }}
+    >
+      <div className="flex min-h-full w-full items-start justify-center p-3 sm:items-center sm:p-6">
         <section
           className={cn(
-            'relative my-0 w-full max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-3rem)] shrink-0 overflow-x-hidden overflow-y-auto overscroll-y-contain rounded-2xl border border-border bg-surface shadow-[0_30px_100px_rgba(0,0,0,.75)]',
+            'relative my-0 w-full shrink-0 overflow-visible rounded-2xl border border-border bg-surface shadow-[0_30px_100px_rgba(0,0,0,.75)] sm:my-6',
             sizes[size]
           )}
-          onClick={(event) => event.stopPropagation()}
+          onMouseDown={(event) => event.stopPropagation()}
           role="dialog"
           aria-modal="true"
           aria-labelledby={title ? 'modal-title' : undefined}
           aria-describedby={description ? 'modal-description' : undefined}
         >
           {(title || showCloseButton) && (
-            <header className="sticky top-0 z-20 flex items-start justify-between gap-4 border-b border-border bg-surface px-4 py-4 sm:px-6">
+            <header className="flex items-start justify-between gap-4 rounded-t-2xl border-b border-border bg-surface px-4 py-4 sm:px-6">
               <div className="min-w-0">
                 {title && <h2 id="modal-title" className="text-lg font-bold text-text sm:text-xl">{title}</h2>}
                 {description && <p id="modal-description" className="mt-1 text-sm text-text-muted">{description}</p>}
@@ -70,7 +77,7 @@ export function Modal({ isOpen, onClose, title, description, children, size = 'm
           <div className="p-4 sm:p-6">{children}</div>
         </section>
       </div>
-    </>,
+    </div>,
     document.body
   )
 }
