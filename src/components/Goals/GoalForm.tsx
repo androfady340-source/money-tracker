@@ -29,7 +29,7 @@ interface GoalFormProps {
     icon: string
     color: string
     target_date?: string
-  }) => void
+  }) => Promise<void> | void
   onCancel: () => void
 }
 
@@ -41,23 +41,28 @@ export function GoalForm({ initialData, onSubmit, onCancel }: GoalFormProps) {
   const [color, setColor] = useState(initialData?.color || GOAL_COLORS[0])
   const [targetDate, setTargetDate] = useState(initialData?.target_date || '')
   const [errors, setErrors] = useState<Record<string, string>>({})
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [submitError, setSubmitError] = useState<string | null>(null)
 
   const validate = () => {
     const newErrors: Record<string, string> = {}
     if (!name.trim()) {
-      newErrors.name = 'أدخل اسم الهدف'
+      newErrors.name = 'Enter a goal name.'
     }
     if (!targetAmount || parseFloat(targetAmount) <= 0) {
-      newErrors.targetAmount = 'أدخل مبلغ هدف صحيح'
+      newErrors.targetAmount = 'Enter a valid target amount.'
     }
     setErrors(newErrors)
     return Object.keys(newErrors).length === 0
   }
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (validate()) {
-      onSubmit({
+    if (!validate() || isSubmitting) return
+    setIsSubmitting(true)
+    setSubmitError(null)
+    try {
+      await onSubmit({
         name: name.trim(),
         target_amount: parseFloat(targetAmount),
         current_amount: parseFloat(currentAmount) || 0,
@@ -65,6 +70,10 @@ export function GoalForm({ initialData, onSubmit, onCancel }: GoalFormProps) {
         color,
         target_date: targetDate || undefined,
       })
+    } catch (error) {
+      setSubmitError(error instanceof Error ? error.message : 'Unable to save this goal.')
+    } finally {
+      setIsSubmitting(false)
     }
   }
 
@@ -72,8 +81,8 @@ export function GoalForm({ initialData, onSubmit, onCancel }: GoalFormProps) {
     <form onSubmit={handleSubmit} className="space-y-5">
       {/* Name Input */}
       <Input
-        label="اسم الهدف"
-        placeholder="مثال: رحلة إلى باريس، سيارة جديدة، طوارئ..."
+        label="Goal Name"
+        placeholder="e.g. New car, emergency fund, holiday..."
         value={name}
         onChange={(e) => setName(e.target.value)}
         error={errors.name}
@@ -83,8 +92,8 @@ export function GoalForm({ initialData, onSubmit, onCancel }: GoalFormProps) {
 
       {/* Icon Selector */}
       <div>
-        <label className="block text-sm font-medium text-text-muted mb-3">أيقونة الهدف</label>
-        <div className="grid grid-cols-6 gap-2" role="radiogroup" aria-label="اختر أيقونة">
+        <label className="block text-sm font-medium text-text-muted mb-3">Goal Icon</label>
+        <div className="grid grid-cols-6 gap-2" role="radiogroup" aria-label="Choose an icon">
           {GOAL_ICONS.map((ic, index) => (
             <button
               key={ic}
@@ -107,8 +116,8 @@ export function GoalForm({ initialData, onSubmit, onCancel }: GoalFormProps) {
 
       {/* Color Selector */}
       <div>
-        <label className="block text-sm font-medium text-text-muted mb-3">لون الهدف</label>
-        <div className="grid grid-cols-6 gap-2" role="radiogroup" aria-label="اختر لون">
+        <label className="block text-sm font-medium text-text-muted mb-3">Goal Color</label>
+        <div className="grid grid-cols-6 gap-2" role="radiogroup" aria-label="Choose a color">
           {GOAL_COLORS.map((clr) => (
             <button
               key={clr}
@@ -123,7 +132,7 @@ export function GoalForm({ initialData, onSubmit, onCancel }: GoalFormProps) {
                   : 'border-transparent hover:border-border-light'
               )}
               style={{ background: clr }}
-              aria-label={`لون ${clr}`}
+              aria-label={`Color ${clr}`}
             >
               {color === clr && (
                 <svg className="absolute inset-0 w-full h-full text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
@@ -137,7 +146,7 @@ export function GoalForm({ initialData, onSubmit, onCancel }: GoalFormProps) {
 
       {/* Target Amount */}
       <Input
-        label="المبلغ المستهدف"
+        label="Target Amount"
         type="number"
         step="0.01"
         min="1"
@@ -151,7 +160,7 @@ export function GoalForm({ initialData, onSubmit, onCancel }: GoalFormProps) {
 
       {/* Current Amount (optional) */}
       <Input
-        label="المبلغ الحالي (اختياري)"
+        label="Current Amount (optional)"
         type="number"
         step="0.01"
         min="0"
@@ -164,7 +173,7 @@ export function GoalForm({ initialData, onSubmit, onCancel }: GoalFormProps) {
 
       {/* Target Date */}
       <Input
-        label="تاريخ الهدف (اختياري)"
+        label="Target Date (optional)"
         type="date"
         value={targetDate}
         onChange={(e) => setTargetDate(e.target.value)}
@@ -172,12 +181,13 @@ export function GoalForm({ initialData, onSubmit, onCancel }: GoalFormProps) {
       />
 
       {/* Submit Buttons */}
-      <div className="flex gap-3 pt-4 border-t border-border">
+      {submitError && <p role="alert" className="rounded-xl border border-red-400/20 bg-red-400/10 px-4 py-3 text-sm text-red-300">{submitError}</p>}
+      <div className="flex flex-col-reverse gap-3 border-t border-border pt-4 sm:flex-row">
         <Button type="button" variant="secondary" onClick={onCancel} className="flex-1">
-          إلغاء
+          Cancel
         </Button>
-        <Button type="submit" variant="primary" className="flex-1">
-          {initialData ? 'حفظ التغييرات' : 'إنشاء الهدف'}
+        <Button type="submit" variant="primary" className="flex-1" loading={isSubmitting} disabled={isSubmitting}>
+          {initialData ? 'Save Changes' : 'Create Goal'}
         </Button>
       </div>
     </form>
