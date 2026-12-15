@@ -82,7 +82,8 @@ export function TransactionForm({ initialData, initialType, onSubmit, onCancel }
         date,
       })
     } catch (error) {
-      setSubmitError(getErrorMessage(error, 'Unable to save this transaction. Please try again.'))
+      console.error('[MoneyFlow] Transaction save failed:', error)
+      setSubmitError(getErrorMessage(error, 'Unable to save this transaction. Check the browser console for the underlying Supabase error.'))
     } finally {
       setIsSubmitting(false)
     }
