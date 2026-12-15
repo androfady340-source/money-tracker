@@ -6,13 +6,13 @@ import { cn } from '../../lib/utils'
 import { MoneyRain } from '../MoneyAnimation'
 
 export function BalanceCard() {
-  const { getBalance, getTotalIncome, getTotalExpense, transactions, showMoneyAnimation } = useStore()
+  const { getBalance, getTotalIncome, getTotalExpense, transactions, showMoneyAnimation, lastMoneyEvent } = useStore()
   const balance=getBalance(), income=getTotalIncome(), expense=getTotalExpense()
   const latest=transactions[0]
   const savingRate=income>0?Math.max(0,((income-expense)/income)*100):0
   return <>
-    <MoneyRain trigger={showMoneyAnimation && !!latest && latest.type==='income'} type="income"/>
-    <MoneyRain trigger={showMoneyAnimation && !!latest && latest.type==='expense'} type="expense"/>
+    <MoneyRain trigger={showMoneyAnimation && lastMoneyEvent?.type === 'income'} type="income"/>
+    <MoneyRain trigger={showMoneyAnimation && lastMoneyEvent?.type === 'expense'} type="expense"/>
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
       <Card className="relative min-h-[220px] overflow-hidden border-green-300/20 bg-gradient-to-br from-[#14271d] via-[#0d1a13] to-[#0a110d] sm:col-span-2 xl:col-span-1" padding="lg">
         <div className="absolute -left-16 -top-20 h-64 w-64 rounded-full bg-green-300/[.09] blur-3xl"/>
