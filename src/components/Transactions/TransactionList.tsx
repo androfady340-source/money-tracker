@@ -70,7 +70,7 @@ export function TransactionList() {
 
   // Group by date
   const groupedTransactions = filteredTransactions.reduce((acc, tx) => {
-    const dateKey = new Date(tx.date).toLocaleDateString('ar-EG', {
+    const dateKey = new Date(tx.date).toLocaleDateString('en-US', {
       weekday: 'long',
       year: 'numeric',
       month: 'long',
@@ -89,7 +89,7 @@ export function TransactionList() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="flex items-center gap-3">
           <Button onClick={() => setShowForm(true)} className="gap-2">
-            <Plus className="h-4 w-4"/> معاملة جديدة
+            <Plus className="h-4 w-4"/> New transaction
           </Button>
         </div>
         <div className="flex items-center gap-3 flex-wrap">
@@ -98,17 +98,17 @@ export function TransactionList() {
             onChange={(e) => setDateRange(e.target.value as any)}
             className="bg-surface border border-border rounded-xl px-4 py-2 text-text text-sm focus:outline-none focus:border-gold-500 cursor-pointer"
           >
-            <option value="week">هذا الأسبوع</option>
-            <option value="month">هذا الشهر</option>
-            <option value="year">هذا العام</option>
-            <option value="all">الكل</option>
+            <option value="week">This week</option>
+            <option value="month">This month</option>
+            <option value="year">This year</option>
+            <option value="all">All time</option>
           </select>
           <select
             value={selectedCategory || ''}
             onChange={(e) => setSelectedCategory(e.target.value || null)}
             className="bg-surface border border-border rounded-xl px-4 py-2 text-text text-sm focus:outline-none focus:border-gold-500 cursor-pointer"
           >
-            <option value="">كل الفئات</option>
+            <option value="">All categories</option>
             {allCategories.map((cat) => (
               <option key={cat.id} value={cat.id}>
                 {cat.name}
@@ -128,9 +128,9 @@ export function TransactionList() {
       ) : filteredTransactions.length === 0 ? (
         <Card className="text-center py-12">
           <Tag className="mx-auto mb-4 h-10 w-10 text-green-300"/>
-          <h3 className="text-xl font-semibold text-text mb-2">لا توجد معاملات</h3>
-          <p className="text-text-muted mb-6">ابدأ بإضافة أول معاملة لك</p>
-          <Button onClick={() => setShowForm(true)}>إضافة معاملة</Button>
+          <h3 className="text-xl font-semibold text-text mb-2">No transactions yet</h3>
+          <p className="text-text-muted mb-6">Add your first transaction to get started.</p>
+          <Button onClick={() => setShowForm(true)}>Add transaction</Button>
         </Card>
       ) : (
         <div className="space-y-6">
@@ -140,7 +140,7 @@ export function TransactionList() {
                 <span className="w-2 h-2 rounded-full bg-gold-500" />
                 {date}
                 <span className="ml-2 px-2 py-0.5 text-xs bg-surface rounded-full text-text-dim">
-                  {txs.length} معاملة
+                  {txs.length} transactions
                 </span>
               </h4>
               <div className="space-y-2">
@@ -164,13 +164,13 @@ export function TransactionList() {
         <Modal
           isOpen={true}
           onClose={() => setEditingId(null)}
-          title="تعديل المعاملة"
+          title="Edit transaction"
           size="md"
         >
           <TransactionForm
             initialData={transactions.find(t => t.id === editingId)!}
-            onSubmit={(data) => {
-              updateTransaction(editingId!, data)
+            onSubmit={async (data) => {
+              await updateTransaction(editingId!, data)
               setEditingId(null)
             }}
             onCancel={() => setEditingId(null)}
@@ -182,13 +182,13 @@ export function TransactionList() {
       <Modal
         isOpen={showForm}
         onClose={() => setShowForm(false)}
-        title="إضافة معاملة جديدة"
+        title="إضافة New transaction"
         size="md"
       >
         <TransactionForm
           initialType={newType}
-          onSubmit={(data) => {
-            addTransaction(data)
+          onSubmit={async (data) => {
+            await addTransaction(data)
             setShowForm(false)
           }}
           onCancel={() => setShowForm(false)}
@@ -199,13 +199,17 @@ export function TransactionList() {
       <ConfirmDialog
         isOpen={!!deleteConfirmId}
         onClose={() => setDeleteConfirmId(null)}
-        onConfirm={() => {
-          deleteTransaction(deleteConfirmId!)
-          setDeleteConfirmId(null)
+        onConfirm={async () => {
+          try {
+            await deleteTransaction(deleteConfirmId!)
+            setDeleteConfirmId(null)
+          } catch (error) {
+            window.alert(error instanceof Error ? error.message : 'Unable to delete this transaction.')
+          }
         }}
-        title="حذف المعاملة"
-        message="هل أنت متأكد من حذف هذه المعاملة؟ لا يمكن التراجع عن هذا الإجراء."
-        confirmText="حذف"
+        title="Delete transaction"
+        message="Are you sure you want to delete this transaction? This action cannot be undone."
+        confirmText="Delete"
         variant="danger"
       />
     </div>
@@ -265,7 +269,7 @@ function TransactionItem({
         </div>
       </div>
 
-      <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+      <div className="flex shrink-0 items-center gap-1 opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100">
         <Button variant="ghost" size="sm" onClick={onEdit} className="p-1.5">
           <Edit2 className="w-4 h-4" />
         </Button>
