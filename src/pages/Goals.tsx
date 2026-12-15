@@ -37,7 +37,7 @@ export function GoalsPage() {
         {/* Summary Stats */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6 card-entrance stagger-1">
           <StatCard
-            label="إجمالي الأهداف"
+            label="Total Goals"
             value={goals.length}
             icon={<Target className="h-5 w-5"/>}
             color="gold"
