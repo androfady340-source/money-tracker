@@ -97,3 +97,17 @@ button{cursor:pointer}
 ::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-track{background:#070b0a}::-webkit-scrollbar-thumb{background:#294334;border-radius:10px}
 *:focus-visible{outline:2px solid #39e4aa;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+@media (max-width: 640px) {
+  .coin-orbit { width: 138px; height: 138px; }
+  .coin-disc { inset: 10px; border-width: 5px; }
+  .coin-disc:before { font-size: 58px; }
+  .coin-shadow { width: 112px; }
+  .chart-container { padding: 16px; }
+  .transaction-item { gap: 10px; padding: 12px; }
+  .fab { width: 54px; height: 54px; border-radius: 18px; }
+}
+@media (max-width: 380px) {
+  .coin-orbit { width: 118px; height: 118px; }
+  .coin-disc:before { font-size: 48px; }
+}
