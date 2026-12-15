@@ -1,18 +1,8 @@
 {
-  "id": "/",
-  "name": "MoneyFlow — Personal Finance",
-  "short_name": "MoneyFlow",
+  "id": "/", "name": "MoneyFlow — Personal Finance", "short_name": "MoneyFlow",
   "description": "تطبيق ذكي لإدارة الدخل والمصروفات ومتابعة الرصيد الشخصي.",
-  "start_url": "/",
-  "display": "standalone",
-  "background_color": "#070b0a",
-  "theme_color": "#0b1710",
-  "orientation": "any",
-  "scope": "/",
-  "lang": "ar",
-  "dir": "rtl",
-  "icons": [
-    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
-  ],
+  "start_url": "/", "display": "standalone", "background_color": "#070b0a",
+  "theme_color": "#0b1710", "orientation": "any", "scope": "/", "lang": "ar", "dir": "rtl",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }],
   "categories": ["finance", "productivity"]
 }
