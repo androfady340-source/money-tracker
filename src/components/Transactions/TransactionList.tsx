@@ -182,7 +182,7 @@ export function TransactionList() {
       <Modal
         isOpen={showForm}
         onClose={() => setShowForm(false)}
-        title="إضافة New transaction"
+        title="Add Funds New transaction"
         size="md"
       >
         <TransactionForm
