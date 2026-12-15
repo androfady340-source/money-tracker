@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { Button } from '../ui/Button'
 import { Input } from '../ui/Input'
-import { cn } from '../../lib/utils'
+import { cn, getErrorMessage } from '../../lib/utils'
 import { Target, House, CarFront, Plane, Laptop, Smartphone, GraduationCap, Gem, Umbrella, Gamepad2, Camera, Watch } from 'lucide-react'
 
 const GOAL_ICONS = ['target', 'house', 'car', 'plane', 'laptop', 'smartphone', 'graduation', 'gem', 'umbrella', 'gamepad', 'camera', 'watch']
@@ -71,7 +71,7 @@ export function GoalForm({ initialData, onSubmit, onCancel }: GoalFormProps) {
         target_date: targetDate || undefined,
       })
     } catch (error) {
-      setSubmitError(error instanceof Error ? error.message : 'Unable to save this goal.')
+      setSubmitError(getErrorMessage(error, 'Unable to save this goal.'))
     } finally {
       setIsSubmitting(false)
     }
