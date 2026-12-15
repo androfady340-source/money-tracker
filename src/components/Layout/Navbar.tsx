@@ -1,140 +1,41 @@
-'use client'
-
 import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { Wallet, BarChart3, Target, Settings, Menu, X, Moon, Sun } from 'lucide-react'
+import { Wallet, ArrowLeftRight, Target, Settings, Menu, X, Sun, Moon } from 'lucide-react'
 import { Button } from '../ui/Button'
 import { cn } from '../../lib/utils'
 
 const NAV_ITEMS = [
-  { path: '/', label: 'الرئيسية', icon: Wallet },
-  { path: '/transactions', label: 'المعاملات', icon: BarChart3 },
-  { path: '/goals', label: 'الأهداف', icon: Target },
+  { path: '/', label: 'نظرة عامة', icon: Wallet },
+  { path: '/transactions', label: 'الحركات المالية', icon: ArrowLeftRight },
+  { path: '/goals', label: 'أهداف الادخار', icon: Target },
   { path: '/settings', label: 'الإعدادات', icon: Settings },
 ]
 
 export function Navbar() {
   const location = useLocation()
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
+  const [open, setOpen] = useState(false)
   const [isDark, setIsDark] = useState(true)
-
-  const toggleTheme = () => {
-    setIsDark((current) => {
-      document.documentElement.classList.toggle('dark', !current)
-      return !current
-    })
-  }
-
-  return (
-    <>
-      {isMobileMenuOpen && (
-        <div
-          className="fixed inset-0 bg-black/50 backdrop-blur-sm z-40 lg:hidden"
-          onClick={() => setIsMobileMenuOpen(false)}
-          aria-hidden="true"
-        />
-      )}
-
-      <nav
-        className="fixed top-0 left-0 right-0 z-50 glass border-b border-border transition-all duration-300"
-        role="navigation"
-        aria-label="التنقل الرئيسي"
-      >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16 lg:h-18">
-            <Link to="/" className="flex items-center gap-2 text-xl font-black text-gold-400 drop-shadow-[0_0_20px_rgba(245,197,66,0.4)]">
-              <span className="text-2xl">💰</span>
-              <span className="hidden sm:block">MoneyFlow</span>
-            </Link>
-
-            <div className="hidden lg:flex items-center gap-1">
-              {NAV_ITEMS.map((item) => {
-                const Icon = item.icon
-                const isActive = location.pathname === item.path || (item.path !== '/' && location.pathname.startsWith(item.path))
-                return (
-                  <Link
-                    key={item.path}
-                    to={item.path}
-                    className={cn(
-                      'flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 relative',
-                      isActive
-                        ? 'text-gold-400 bg-gold-500/10'
-                        : 'text-text-muted hover:text-text hover:bg-surface-hover'
-                    )}
-                    aria-current={isActive ? 'page' : undefined}
-                  >
-                    <Icon className="w-5 h-5" />
-                    <span>{item.label}</span>
-                    {isActive && <span className="absolute bottom-0 left-1/2 -translate-x-1/2 w-6 h-1 bg-gold-500 rounded-full" />}
-                  </Link>
-                )
-              })}
-            </div>
-
-            <div className="flex items-center gap-2">
-              <div className="hidden lg:flex items-center gap-2 px-3 py-2 rounded-xl bg-gold-500/10 text-gold-400 text-sm font-medium">
-                <span className="w-2 h-2 rounded-full bg-green-400" />
-                مساحتك المالية
-              </div>
-
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={toggleTheme}
-                className="p-2"
-                aria-label={isDark ? 'الوضع الفاتح' : 'الوضع الداكن'}
-              >
-                {isDark ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
-              </Button>
-
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                className="lg:hidden p-2"
-                aria-label={isMobileMenuOpen ? 'إغلاق القائمة' : 'فتح القائمة'}
-                aria-expanded={isMobileMenuOpen}
-              >
-                {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-              </Button>
-            </div>
-          </div>
-
-          <div className={cn(
-            'lg:hidden overflow-hidden transition-all duration-300',
-            isMobileMenuOpen ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'
-          )}>
-            <div className="py-4 space-y-1 border-t border-border">
-              {NAV_ITEMS.map((item) => {
-                const Icon = item.icon
-                const isActive = location.pathname === item.path || (item.path !== '/' && location.pathname.startsWith(item.path))
-                return (
-                  <Link
-                    key={item.path}
-                    to={item.path}
-                    onClick={() => setIsMobileMenuOpen(false)}
-                    className={cn(
-                      'flex items-center gap-3 px-4 py-3 rounded-xl text-base font-medium transition-all duration-200',
-                      isActive
-                        ? 'text-gold-400 bg-gold-500/10'
-                        : 'text-text-muted hover:text-text hover:bg-surface-hover'
-                    )}
-                  >
-                    <Icon className="w-6 h-6" />
-                    <span>{item.label}</span>
-                  </Link>
-                )
-              })}
-              <div className="pt-4 border-t border-border px-4">
-                <Button variant="ghost" size="sm" onClick={toggleTheme} className="w-full justify-start">
-                  {isDark ? <Sun className="w-5 h-5 mr-2" /> : <Moon className="w-5 h-5 mr-2" />}
-                  {isDark ? 'الوضع الفاتح' : 'الوضع الداكن'}
-                </Button>
-              </div>
-            </div>
-          </div>
+  const toggleTheme = () => setIsDark(current => { document.documentElement.classList.toggle('light-mode', current); return !current })
+  return <>
+    {open && <button className="fixed inset-0 z-40 bg-black/65 backdrop-blur-sm lg:hidden" onClick={() => setOpen(false)} aria-label="إغلاق القائمة"/>}
+    <nav className="fixed inset-x-0 top-0 z-50 border-b border-green-100/10 bg-[#080e0b]/85 shadow-[0_12px_45px_rgba(0,0,0,.18)] backdrop-blur-2xl">
+      <div className="mx-auto flex h-[76px] max-w-[1440px] items-center justify-between px-4 sm:px-6 lg:px-10">
+        <Link to="/" className="flex items-center gap-3" onClick={() => setOpen(false)}>
+          <span className="grid h-10 w-10 place-items-center rounded-xl border border-green-300/20 bg-green-300/10 text-green-300"><Wallet className="h-5 w-5"/></span>
+          <span><strong className="block text-lg font-black tracking-tight text-white">MoneyFlow<span className="text-green-300">.</span></strong><small className="block text-[9px] font-semibold tracking-[.23em] text-text-dim">FINANCIAL CONTROL</small></span>
+        </Link>
+        <div className="hidden items-center gap-1 rounded-2xl border border-white/[.06] bg-white/[.025] p-1 lg:flex">
+          {NAV_ITEMS.map(item => { const Icon=item.icon; const active=location.pathname===item.path||(item.path!=='/'&&location.pathname.startsWith(item.path)); return <Link key={item.path} to={item.path} aria-current={active?'page':undefined} className={cn('flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all',active?'bg-green-300/10 text-green-200':'text-text-muted hover:bg-white/5 hover:text-white')}><Icon className="h-4 w-4"/>{item.label}</Link> })}
         </div>
-      </nav>
-    </>
-  )
+        <div className="flex items-center gap-2">
+          <div className="hidden items-center gap-2 rounded-full border border-green-300/15 bg-green-300/[.06] px-3 py-2 text-xs font-semibold text-green-200 sm:flex"><span className="h-1.5 w-1.5 rounded-full bg-green-300"/> مساحة خاصة</div>
+          <Button variant="ghost" size="sm" onClick={toggleTheme} className="p-2" aria-label="تغيير المظهر">{isDark?<Sun className="h-4 w-4"/>:<Moon className="h-4 w-4"/>}</Button>
+          <Button variant="ghost" size="sm" onClick={() => setOpen(!open)} className="p-2 lg:hidden" aria-label="القائمة">{open?<X className="h-5 w-5"/>:<Menu className="h-5 w-5"/>}</Button>
+        </div>
+      </div>
+      <div className={cn('overflow-hidden border-t border-white/[.06] bg-[#0b120e] transition-all duration-300 lg:hidden',open?'max-h-96 opacity-100':'max-h-0 opacity-0')}>
+        <div className="space-y-1 px-4 py-3">{NAV_ITEMS.map(item=>{const Icon=item.icon;const active=location.pathname===item.path;return <Link key={item.path} to={item.path} onClick={()=>setOpen(false)} className={cn('flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold',active?'bg-green-300/10 text-green-200':'text-text-muted hover:bg-white/5')}><Icon className="h-5 w-5"/>{item.label}</Link>})}</div>
+      </div>
+    </nav>
+  </>
 }
