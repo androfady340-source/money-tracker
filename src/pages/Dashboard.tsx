@@ -13,7 +13,7 @@ import { cn } from '../lib/utils'
 type InstallPromptEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }> }
 
 export function Dashboard() {
-  const { transactions, fetchTransactions, fetchGoals, showMoneyAnimation } = useStore()
+  const { transactions, fetchTransactions, fetchGoals, showMoneyAnimation, lastMoneyEvent } = useStore()
   const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null)
   useEffect(() => {
     fetchTransactions()
@@ -114,7 +114,7 @@ export function Dashboard() {
           </Card>
         </section>
       </main>
-      {showMoneyAnimation && latestTransaction && <MoneyAnimation type={latestTransaction.type} amount={latestTransaction.amount}/>}
+      {showMoneyAnimation && lastMoneyEvent && <MoneyAnimation type={lastMoneyEvent.type} amount={lastMoneyEvent.amount}/>}
       <button onClick={() => window.location.href = '/transactions?action=add'} className="fab fixed bottom-5 left-5 z-40 grid place-items-center lg:hidden" aria-label="Add Transaction"><Plus className="h-7 w-7"/></button>
     </div>
   )
