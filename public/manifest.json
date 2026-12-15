@@ -1,0 +1,44 @@
+{
+  "name": "MoneyFlow - تتبع المصاريف الذكي",
+  "short_name": "MoneyFlow",
+  "description": "تطبيق ذكي لتتبع المصاريف الشخصية مع أنيميشن 3D مذهلة وأهداف ادخار",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0a0a0f",
+  "theme_color": "#0a0a0f",
+  "orientation": "portrait-primary",
+  "scope": "/",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["finance", "productivity"],
+  "shortcuts": [
+    {
+      "name": "إضافة معاملة",
+      "short_name": "جديد",
+      "description": "إضافة دخل أو مصروف جديد",
+      "url": "/transactions?action=add",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "الأهداف",
+      "short_name": "أهداف",
+      "description": "عرض أهداف الادخار",
+      "url": "/goals",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

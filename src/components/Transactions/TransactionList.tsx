@@ -1,0 +1,296 @@
+'use client'
+
+import { useStore } from '../../store/useStore'
+import { formatCurrency, formatRelativeTime, getCategoryById, CATEGORIES } from '../../lib/utils'
+import { Trash2, Edit2 } from 'lucide-react'
+import { Card } from '../ui/Card'
+import { Button } from '../ui/Button'
+import { Modal, ConfirmDialog } from '../ui/Modal'
+import { TransactionForm } from './TransactionForm'
+import { cn } from '../../lib/utils'
+import { useState } from 'react'
+
+export function TransactionList() {
+  const {
+    transactions,
+    deleteTransaction,
+    updateTransaction,
+    addTransaction,
+    selectedCategory,
+    setSelectedCategory,
+    dateRange,
+    setDateRange,
+    isLoadingTransactions,
+  } = useStore()
+
+  const [editingId, setEditingId] = useState<string | null>(null)
+  const [showForm, setShowForm] = useState(false)
+  const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null)
+
+  // Filter transactions
+  const filteredTransactions = transactions.filter((tx) => {
+    if (selectedCategory && tx.category_id !== selectedCategory) return false
+
+    if (dateRange !== 'all') {
+      const txDate = new Date(tx.date)
+      const now = new Date()
+      if (dateRange === 'week') {
+        const weekAgo = new Date(now)
+        weekAgo.setDate(now.getDate() - 7)
+        if (txDate < weekAgo) return false
+      } else if (dateRange === 'month') {
+        const monthAgo = new Date(now)
+        monthAgo.setMonth(now.getMonth() - 1)
+        if (txDate < monthAgo) return false
+      } else if (dateRange === 'year') {
+        const yearAgo = new Date(now)
+        yearAgo.setFullYear(now.getFullYear() - 1)
+        if (txDate < yearAgo) return false
+      }
+    }
+    return true
+  })
+
+  // Group by date
+  const groupedTransactions = filteredTransactions.reduce((acc, tx) => {
+    const dateKey = new Date(tx.date).toLocaleDateString('ar-EG', {
+      weekday: 'long',
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+    })
+    if (!acc[dateKey]) acc[dateKey] = []
+    acc[dateKey].push(tx)
+    return acc
+  }, {} as Record<string, typeof filteredTransactions>)
+
+  const allCategories = [...CATEGORIES.income, ...CATEGORIES.expense]
+
+  return (
+    <div className="space-y-6">
+      {/* Header with filters */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <Button onClick={() => setShowForm(true)} className="gap-2">
+            <span>+</span> معاملة جديدة
+          </Button>
+        </div>
+        <div className="flex items-center gap-3 flex-wrap">
+          <select
+            value={dateRange}
+            onChange={(e) => setDateRange(e.target.value as any)}
+            className="bg-surface border border-border rounded-xl px-4 py-2 text-text text-sm focus:outline-none focus:border-gold-500 cursor-pointer"
+          >
+            <option value="week">هذا الأسبوع</option>
+            <option value="month">هذا الشهر</option>
+            <option value="year">هذا العام</option>
+            <option value="all">الكل</option>
+          </select>
+          <select
+            value={selectedCategory || ''}
+            onChange={(e) => setSelectedCategory(e.target.value || null)}
+            className="bg-surface border border-border rounded-xl px-4 py-2 text-text text-sm focus:outline-none focus:border-gold-500 cursor-pointer"
+          >
+            <option value="">كل الفئات</option>
+            {allCategories.map((cat) => (
+              <option key={cat.id} value={cat.id}>
+                {cat.name}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      {/* Transactions */}
+      {isLoadingTransactions ? (
+        <div className="space-y-4">
+          {[...Array(5)].map((_, i) => (
+            <TransactionSkeleton key={i} />
+          ))}
+        </div>
+      ) : filteredTransactions.length === 0 ? (
+        <Card className="text-center py-12">
+          <div className="text-6xl mb-4">📝</div>
+          <h3 className="text-xl font-semibold text-text mb-2">لا توجد معاملات</h3>
+          <p className="text-text-muted mb-6">ابدأ بإضافة أول معاملة لك</p>
+          <Button onClick={() => setShowForm(true)}>إضافة معاملة</Button>
+        </Card>
+      ) : (
+        <div className="space-y-6">
+          {Object.entries(groupedTransactions).map(([date, txs], dateIndex) => (
+            <div key={date} className="card-entrance" style={{ animationDelay: `${dateIndex * 0.1}s` }}>
+              <h4 className="text-sm font-semibold text-text-muted mb-3 flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-gold-500" />
+                {date}
+                <span className="ml-2 px-2 py-0.5 text-xs bg-surface rounded-full text-text-dim">
+                  {txs.length} معاملة
+                </span>
+              </h4>
+              <div className="space-y-2">
+                {txs.map((tx, index) => (
+                  <TransactionItem
+                    key={tx.id}
+                    transaction={tx}
+                    index={index}
+                    onEdit={() => setEditingId(tx.id)}
+                    onDelete={() => setDeleteConfirmId(tx.id)}
+                  />
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Edit Modal */}
+      {editingId && (
+        <Modal
+          isOpen={true}
+          onClose={() => setEditingId(null)}
+          title="تعديل المعاملة"
+          size="md"
+        >
+          <TransactionForm
+            initialData={transactions.find(t => t.id === editingId)!}
+            onSubmit={(data) => {
+              updateTransaction(editingId!, data)
+              setEditingId(null)
+            }}
+            onCancel={() => setEditingId(null)}
+          />
+        </Modal>
+      )}
+
+      {/* Add Transaction Modal */}
+      <Modal
+        isOpen={showForm}
+        onClose={() => setShowForm(false)}
+        title="إضافة معاملة جديدة"
+        size="md"
+      >
+        <TransactionForm
+          onSubmit={(data) => {
+            addTransaction(data)
+            setShowForm(false)
+          }}
+          onCancel={() => setShowForm(false)}
+        />
+      </Modal>
+
+      {/* Delete Confirmation */}
+      <ConfirmDialog
+        isOpen={!!deleteConfirmId}
+        onClose={() => setDeleteConfirmId(null)}
+        onConfirm={() => {
+          deleteTransaction(deleteConfirmId!)
+          setDeleteConfirmId(null)
+        }}
+        title="حذف المعاملة"
+        message="هل أنت متأكد من حذف هذه المعاملة؟ لا يمكن التراجع عن هذا الإجراء."
+        confirmText="حذف"
+        variant="danger"
+      />
+    </div>
+  )
+}
+
+function TransactionItem({
+  transaction,
+  index,
+  onEdit,
+  onDelete,
+}: {
+  transaction: any
+  index: number
+  onEdit: () => void
+  onDelete: () => void
+}) {
+  const category = getCategoryById(transaction.category_id, transaction.type)
+  const isIncome = transaction.type === 'income'
+
+  return (
+    <div
+      className={cn(
+        'transaction-item flex items-center gap-4 group',
+        isIncome ? 'income' : 'expense'
+      )}
+      style={{ animationDelay: `${index * 0.05}s` }}
+    >
+      <div
+        className={cn(
+          'w-12 h-12 rounded-xl flex items-center justify-center text-xl font-bold flex-shrink-0',
+          isIncome ? 'bg-green-500/20 text-green-400' : 'bg-red-500/20 text-red-400'
+        )}
+      >
+        {category?.icon ? (
+          <span className="text-2xl">{getCategoryEmoji(category.icon)}</span>
+        ) : (
+          isIncome ? '+' : '−'
+        )}
+      </div>
+
+      <div className="flex-1 min-w-0">
+        <div className="flex items-center justify-between gap-2">
+          <p className="font-medium text-text truncate">{category?.name || transaction.category_id}</p>
+          <span
+            className={cn(
+              'font-black tabular-nums whitespace-nowrap',
+              isIncome ? 'text-green-400' : 'text-red-400'
+            )}
+          >
+            {isIncome ? '+' : '−'}{formatCurrency(transaction.amount)}
+          </span>
+        </div>
+        <div className="flex items-center gap-3 mt-1">
+          <span className="text-xs text-text-dim">{formatRelativeTime(transaction.date)}</span>
+          {transaction.note && (
+            <span className="text-xs text-text-muted px-2 py-0.5 bg-surface rounded-full truncate max-w-[150px]">
+              {transaction.note}
+            </span>
+          )}
+        </div>
+      </div>
+
+      <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+        <Button variant="ghost" size="sm" onClick={onEdit} className="p-1.5">
+          <Edit2 className="w-4 h-4" />
+        </Button>
+        <Button variant="ghost" size="sm" onClick={onDelete} className="p-1.5 text-red-400 hover:bg-red-500/10">
+          <Trash2 className="w-4 h-4" />
+        </Button>
+      </div>
+    </div>
+  )
+}
+
+function TransactionSkeleton() {
+  return (
+    <div className="transaction-item flex items-center gap-4 animate-pulse">
+      <div className="w-12 h-12 rounded-xl bg-surface" />
+      <div className="flex-1 space-y-2">
+        <div className="h-4 bg-surface rounded w-3/4" />
+        <div className="h-3 bg-surface rounded w-1/2" />
+      </div>
+      <div className="w-20 h-6 bg-surface rounded" />
+    </div>
+  )
+}
+
+function getCategoryEmoji(icon: string): string {
+  const emojiMap: Record<string, string> = {
+    'utensils': '🍔',
+    'bus': '🚌',
+    'gamepad-2': '🎮',
+    'shopping-bag': '🛍️',
+    'file-text': '📄',
+    'heart-pulse': '🏥',
+    'graduation-cap': '📚',
+    'more-horizontal': '📦',
+    'briefcase': '💼',
+    'laptop': '💻',
+    'trending-up': '📈',
+    'gift': '🎁',
+    'plus-circle': '➕',
+  }
+  return emojiMap[icon] || '📌'
+}
