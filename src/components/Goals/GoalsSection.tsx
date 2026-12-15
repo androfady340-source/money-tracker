@@ -11,7 +11,9 @@ import { Input } from '../ui/Input'
 import { cn } from '../../lib/utils'
 import { useState } from 'react'
 
-const GOAL_ICON_MAP = { target: Target, house: House, car: CarFront, plane: Plane, laptop: Laptop, smartphone: Smartphone, graduation: GraduationCap, gem: Gem, umbrella: Umbrella, gamepad: Gamepad2, camera: Camera, watch: Watch }\n\nexport function GoalsSection() {
+const GOAL_ICON_MAP = { target: Target, house: House, car: CarFront, plane: Plane, laptop: Laptop, smartphone: Smartphone, graduation: GraduationCap, gem: Gem, umbrella: Umbrella, gamepad: Gamepad2, camera: Camera, watch: Watch }
+
+export function GoalsSection() {
   const { goals, addGoal, updateGoal, deleteGoal, addToGoal } = useStore()
   const [editingId, setEditingId] = useState<string | null>(null)
   const [showForm, setShowForm] = useState(false)
@@ -236,7 +238,8 @@ function GoalCard({
 }) {
   const progress = goal.target_amount > 0 ? (goal.current_amount / goal.target_amount) * 100 : 0
   const isCompleted = goal.current_amount >= goal.target_amount
-  const remaining = Math.max(0, goal.target_amount - goal.current_amount)\n  const GoalIcon = GOAL_ICON_MAP[goal.icon as keyof typeof GOAL_ICON_MAP] || Target
+  const remaining = Math.max(0, goal.target_amount - goal.current_amount)
+  const GoalIcon = GOAL_ICON_MAP[goal.icon as keyof typeof GOAL_ICON_MAP] || Target
 
   return (
     <Card
