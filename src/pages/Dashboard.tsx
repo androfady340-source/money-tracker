@@ -7,7 +7,7 @@ import { MoneyAnimation } from '../components/MoneyAnimation'
 import { Card } from '../components/ui/Card'
 import { Button } from '../components/ui/Button'
 import { formatCurrency } from '../lib/utils'
-import { Plus, ArrowUpRight, ArrowDownLeft, ArrowUpLeft, Activity, Download, Sparkles, ShieldCheck, WalletCards } from 'lucide-react'
+import { Plus, ArrowUpRight, ArrowDownLeft, ArrowUpLeft, Activity, Download, ShieldCheck, WalletCards } from 'lucide-react'
 import { cn } from '../lib/utils'
 
 type InstallPromptEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }> }
@@ -115,7 +115,7 @@ export function Dashboard() {
         </section>
       </main>
       {showMoneyAnimation && latestTransaction && <MoneyAnimation type={latestTransaction.type} amount={latestTransaction.amount}/>}
-      <button onClick={() => window.dispatchEvent(new CustomEvent('open-add-transaction'))} className="fab fixed bottom-5 left-5 z-40 grid place-items-center lg:hidden" aria-label="إضافة معاملة"><Plus className="h-7 w-7"/></button>
+      <button onClick={() => window.location.href = '/transactions?action=add'} className="fab fixed bottom-5 left-5 z-40 grid place-items-center lg:hidden" aria-label="إضافة معاملة"><Plus className="h-7 w-7"/></button>
     </div>
   )
 }
