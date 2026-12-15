@@ -57,7 +57,7 @@ export function Dashboard() {
           </div>
           <div className="flex flex-wrap items-center gap-3 card-entrance stagger-1">
             {installPrompt && <Button onClick={installApp} className="gap-2"><Download className="h-4 w-4" /> تثبيت التطبيق</Button>}
-            <Button variant="secondary" onClick={() => window.dispatchEvent(new CustomEvent('open-add-transaction'))} className="gap-2"><Plus className="h-4 w-4" /> إضافة حركة</Button>
+            <Button variant="secondary" onClick={() => window.location.href = '/transactions?action=add'} className="gap-2"><Plus className="h-4 w-4" /> إضافة حركة</Button>
           </div>
         </section>
 
@@ -94,10 +94,10 @@ export function Dashboard() {
         </section>
 
         <section className="mb-8 grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <button onClick={() => { window.dispatchEvent(new CustomEvent('open-add-transaction', { detail: { type: 'income' } })) }} className="group flex items-center justify-between rounded-2xl border border-green-400/25 bg-gradient-to-l from-green-400/10 to-transparent p-5 text-right transition hover:border-green-300/55 hover:bg-green-400/10">
+          <button onClick={() => { window.location.href = '/transactions?action=add&type=income' }} className="group flex items-center justify-between rounded-2xl border border-green-400/25 bg-gradient-to-l from-green-400/10 to-transparent p-5 text-right transition hover:border-green-300/55 hover:bg-green-400/10">
             <div className="flex items-center gap-4"><span className="rounded-xl bg-green-400/15 p-3 text-green-300"><ArrowDownLeft className="h-6 w-6"/></span><span><strong className="block text-base text-text">تسجيل دخل جديد</strong><small className="mt-1 block text-xs text-text-muted">أضف مبلغ دخل إلى رصيدك</small></span></div><Plus className="h-5 w-5 text-green-300 transition group-hover:rotate-90"/>
           </button>
-          <button onClick={() => { window.dispatchEvent(new CustomEvent('open-add-transaction', { detail: { type: 'expense' } })) }} className="group flex items-center justify-between rounded-2xl border border-red-300/20 bg-gradient-to-l from-red-400/10 to-transparent p-5 text-right transition hover:border-red-300/50 hover:bg-red-400/10">
+          <button onClick={() => { window.location.href = '/transactions?action=add&type=expense' }} className="group flex items-center justify-between rounded-2xl border border-red-300/20 bg-gradient-to-l from-red-400/10 to-transparent p-5 text-right transition hover:border-red-300/50 hover:bg-red-400/10">
             <div className="flex items-center gap-4"><span className="rounded-xl bg-red-400/10 p-3 text-red-300"><ArrowUpLeft className="h-6 w-6"/></span><span><strong className="block text-base text-text">تسجيل مصروف جديد</strong><small className="mt-1 block text-xs text-text-muted">اخصم المبلغ من رصيدك المتاح</small></span></div><Plus className="h-5 w-5 text-red-300 transition group-hover:rotate-90"/>
           </button>
         </section>
