@@ -28,6 +28,12 @@ export function TransactionList() {
   const [newType, setNewType] = useState<'income' | 'expense'>('expense')
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    if (params.get('action') === 'add') {
+      setNewType(params.get('type') === 'income' ? 'income' : 'expense')
+      setShowForm(true)
+      window.history.replaceState({}, '', window.location.pathname)
+    }
     const openForm = (event: Event) => {
       const detail = (event as CustomEvent<{ type?: 'income' | 'expense' }>).detail
       setNewType(detail?.type || 'expense')
