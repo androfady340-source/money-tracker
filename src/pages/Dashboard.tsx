@@ -6,7 +6,7 @@ import { Navbar } from '../components/Layout/Navbar'
 import { MoneyAnimation } from '../components/MoneyAnimation'
 import { Card } from '../components/ui/Card'
 import { Button } from '../components/ui/Button'
-import { formatCurrency } from '../lib/utils'
+import { formatCurrency, parseLocalDate } from '../lib/utils'
 import { Plus, ArrowUpRight, ArrowDownLeft, ArrowUpLeft, Activity, Download, ShieldCheck, WalletCards } from 'lucide-react'
 import { cn } from '../lib/utils'
 
@@ -27,7 +27,7 @@ export function Dashboard() {
   const currentMonth = new Date().getMonth()
   const currentYear = new Date().getFullYear()
   const monthTransactions = transactions.filter(tx => {
-    const date = new Date(tx.date)
+    const date = parseLocalDate(tx.date)
     return date.getMonth() === currentMonth && date.getFullYear() === currentYear
   })
   const monthIncome = monthTransactions.filter(tx => tx.type === 'income').reduce((sum, tx) => sum + tx.amount, 0)
@@ -94,7 +94,7 @@ export function Dashboard() {
         </section>
 
         <section className="mb-8 grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <button onClick={() => { window.location.href = '/transactions?action=add&type=income' }} className="group flex items-center justify-between rounded-2xl border border-green-400/25 bg-gradient-to-l from-green-400/10 to-transparent p-5 text-right transition hover:border-green-300/55 hover:bg-green-400/10">
+          <button onClick={() => { window.location.href = '/transactions?action=add&type=income' }} className="group flex items-center justify-between rounded-2xl border border-green-400/25 bg-gradient-to-l from-green-400/10 to-transparent p-5 text-left transition hover:border-green-300/55 hover:bg-green-400/10">
             <div className="flex items-center gap-4"><span className="rounded-xl bg-green-400/15 p-3 text-green-300"><ArrowDownLeft className="h-6 w-6"/></span><span><strong className="block text-base text-text">Record Income</strong><small className="mt-1 block text-xs text-text-muted">Add money to your available balance</small></span></div><Plus className="h-5 w-5 text-green-300 transition group-hover:rotate-90"/>
           </button>
           <button onClick={() => { window.location.href = '/transactions?action=add&type=expense' }} className="group flex items-center justify-between rounded-2xl border border-red-300/20 bg-gradient-to-l from-red-400/10 to-transparent p-5 text-right transition hover:border-red-300/50 hover:bg-red-400/10">
