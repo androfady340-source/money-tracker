@@ -220,7 +220,7 @@ export function GoalsSection() {
           }
         }}
         title="Delete Target"
-        message="هل أنت متأكد of Delete هذا Target؟ سيتم فقد كل التقدم المحرز."
+        message="Are you sure you want to delete this goal? All progress will be lost."
         confirmText="Delete"
         variant="danger"
       />
