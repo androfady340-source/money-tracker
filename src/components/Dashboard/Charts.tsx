@@ -38,7 +38,7 @@ const COLORS = {
   bg: '#070b0a',
 }
 
-const CATEGORY_LABELS: Record<string, string> = { food: 'طعام', transport: 'مواصلات', entertainment: 'ترفيه', shopping: 'تسوق', bills: 'فواتير', health: 'صحة', education: 'تعليم', 'other-expense': 'مصروفات أخرى', salary: 'راتب', freelance: 'عمل حر', investment: 'استثمارات', gift: 'هدية', 'other-income': 'دخل آخر' }
+const CATEGORY_LABELS: Record<string, string> = { food: 'Food', transport: 'Transport', entertainment: 'Entertainment', shopping: 'Shopping', bills: 'Bills', health: 'Health', education: 'Education', 'other-expense': 'Other Expenses', salary: 'Salary', freelance: 'Freelance', investment: 'Investments', gift: 'Gift', 'other-income': 'Other Income' }
 
 const CATEGORY_COLORS: Record<string, string> = {
   food: '#ef4444',
