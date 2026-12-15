@@ -6,7 +6,7 @@ import { Navbar } from '../components/Layout/Navbar'
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/Card'
 import { Button } from '../components/ui/Button'
 import { Input } from '../components/ui/Input'
-import { Bell, Shield, Palette, Database, LogOut, Moon, User } from 'lucide-react'
+import { Bell, Shield, Palette, Database, Moon, User } from 'lucide-react'
 import { cn } from '../lib/utils'
 
 export function SettingsPage() {
@@ -49,13 +49,6 @@ export function SettingsPage() {
     a.download = `moneyflow-backup-${new Date().toISOString().split('T')[0]}.json`
     a.click()
     URL.revokeObjectURL(url)
-  }
-
-  const handleSignOut = async () => {
-    const { supabase } = await import('../lib/supabase')
-    await supabase.auth.signOut()
-    useStore.getState().setSession(null)
-    useStore.getState().setUser(null)
   }
 
   const tabs = [
@@ -126,7 +119,7 @@ export function SettingsPage() {
                   </div>
                   <div>
                     <p className="text-xl font-semibold text-text">{user?.full_name || 'مستخدم'}</p>
-                    <p className="text-text-muted text-sm">{session?.user?.email}</p>
+                    <p className="text-text-muted text-sm">جلسة تلقائية — بدون تسجيل دخول</p>
                     <p className="text-xs text-text-dim mt-1">عضو منذ {user ? new Date(user.created_at).toLocaleDateString('ar-EG') : 'غير معروف'}</p>
                   </div>
                 </div>
@@ -247,20 +240,15 @@ export function SettingsPage() {
                 </div>
               </div>
 
-              <div className="p-4 bg-surface/50 rounded-xl border border-red-500/20">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-red-500/20 flex items-center justify-center">
-                      <LogOut className="w-5 h-5 text-red-400" />
-                    </div>
-                    <div>
-                      <p className="font-medium text-text">تسجيل الخروج من جميع الأجهزة</p>
-                      <p className="text-sm text-text-muted">إلغاء جميع الجلسات النشطة</p>
-                    </div>
+              <div className="p-4 bg-surface/50 rounded-xl border border-green-500/20">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-green-500/20 flex items-center justify-center">
+                    <Shield className="w-5 h-5 text-green-400" />
                   </div>
-                  <Button variant="danger" size="sm" onClick={handleSignOut}>
-                    تسجيل خروج شامل
-                  </Button>
+                  <div>
+                    <p className="font-medium text-text">جلسة تلقائية آمنة</p>
+                    <p className="text-sm text-text-muted">يتم إنشاء مساحة خاصة بك تلقائياً دون الحاجة إلى إنشاء حساب أو تسجيل الدخول.</p>
+                  </div>
                 </div>
               </div>
             </CardContent>
