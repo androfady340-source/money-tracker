@@ -22,10 +22,10 @@
 - إضافة مبالغ للهدف بسهولة
 - احتفال عند تحقيق الهدف
 
-### 🔐 مصادقة آمنة
-- Supabase Auth (Email/Password + OAuth)
-- Row Level Security (RLS)
-- جلسات آمنة مع تحديث تلقائي
+### 🔐 دخول تلقائي بدون صفحة تسجيل
+- إنشاء جلسة Supabase مجهولة تلقائياً لكل متصفح
+- لا توجد صفحة تسجيل دخول أو إنشاء حساب
+- Row Level Security (RLS) يحافظ على فصل بيانات كل مساحة
 
 ### 📱 متجاوب بالكامل
 - Mobile-first design
@@ -63,7 +63,8 @@ npm install
 
 1. أنشئ مشروع جديد على [Supabase](https://supabase.com)
 2. اذهب إلى **SQL Editor** وانسخ محتوى `supabase/schema.sql` وشغله
-3. احصل على `Project URL` و `anon public key` من **Settings > API**
+3. من **Authentication → Sign In / Providers** فعّل **Anonymous Sign-Ins**
+4. احصل على `Project URL` و `anon public key` من **Settings > API**
 
 ### 4. متغيرات البيئة
 ```bash
