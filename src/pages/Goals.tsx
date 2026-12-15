@@ -5,6 +5,7 @@ import { useStore } from '../store/useStore'
 import { Navbar } from '../components/Layout/Navbar'
 import { GoalsSection } from '../components/Goals/GoalsSection'
 import { Card } from '../components/ui/Card'
+import { Target, CheckCircle2, ChartNoAxesCombined } from 'lucide-react'
 
 export function GoalsPage() {
   const { fetchGoals, fetchTransactions, goals } = useStore()
@@ -38,19 +39,19 @@ export function GoalsPage() {
           <StatCard
             label="إجمالي الأهداف"
             value={goals.length}
-            icon="🎯"
+            icon={<Target className="h-5 w-5"/>}
             color="gold"
           />
           <StatCard
             label="مكتملة"
             value={completedGoals}
-            icon="✅"
+            icon={<CheckCircle2 className="h-5 w-5"/>}
             color="green"
           />
           <StatCard
             label="معدل الإنجاز"
             value={`${totalProgress.toFixed(0)}%`}
-            icon="📊"
+            icon={<ChartNoAxesCombined className="h-5 w-5"/>}
             color="blue"
           />
         </div>
@@ -64,7 +65,7 @@ export function GoalsPage() {
   )
 }
 
-function StatCard({ label, value, icon, color }: { label: string; value: string | number; icon: string; color: string }) {
+function StatCard({ label, value, icon, color }: { label: string; value: string | number; icon: React.ReactNode; color: string }) {
   const colors: Record<string, string> = {
     gold: 'text-gold-400 bg-gold-500/10 border-gold-500/20',
     green: 'text-green-400 bg-green-500/10 border-green-500/20',
@@ -79,7 +80,7 @@ function StatCard({ label, value, icon, color }: { label: string; value: string 
           <p className="text-xs text-text-muted font-medium">{label}</p>
           <p className="text-2xl font-black text-text mt-1">{value}</p>
         </div>
-        <div className="text-3xl">{icon}</div>
+        <div className="rounded-xl bg-white/5 p-3 text-green-300">{icon}</div>
       </div>
     </Card>
   )
