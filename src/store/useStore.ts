@@ -57,24 +57,26 @@ export const useStore = create<AppState>()(
       isLoadingTransactions: false,
       fetchTransactions: async () => {
         const { session } = get()
-        if (!session?.user) return
+        if (!session?.user) throw new Error('Your private session is not ready. Refresh the page and try again.')
 
         set({ isLoadingTransactions: true })
+        try {
         const { data, error } = await supabase
           .from('transactions')
           .select('*')
           .eq('user_id', session.user.id)
           .order('date', { ascending: false })
 
-        if (!error && data) {
-          set({ transactions: data as Transaction[] })
+        if (error) throw error
+        set({ transactions: (data || []) as Transaction[] })
+        } finally {
+          set({ isLoadingTransactions: false })
         }
-        set({ isLoadingTransactions: false })
       },
 
       addTransaction: async (tx) => {
         const { session, triggerMoneyAnimation } = get()
-        if (!session?.user) return
+        if (!session?.user) throw new Error('Your private session is not ready. Refresh the page and try again.')
 
         const { data, error } = await supabase
           .from('transactions')
@@ -82,17 +84,15 @@ export const useStore = create<AppState>()(
           .select()
           .single()
 
-        if (!error && data) {
-          set((state) => ({
-            transactions: [data as Transaction, ...state.transactions],
-          }))
-          triggerMoneyAnimation(tx.type)
-        }
+        if (error) throw error
+        if (!data) throw new Error('The transaction was not returned by the database.')
+        set((state) => ({ transactions: [data as Transaction, ...state.transactions] }))
+        triggerMoneyAnimation(tx.type)
       },
 
       deleteTransaction: async (id) => {
         const { session } = get()
-        if (!session?.user) return
+        if (!session?.user) throw new Error('Your private session is not ready. Refresh the page and try again.')
 
         const { error } = await supabase
           .from('transactions')
@@ -100,16 +100,13 @@ export const useStore = create<AppState>()(
           .eq('id', id)
           .eq('user_id', session.user.id)
 
-        if (!error) {
-          set((state) => ({
-            transactions: state.transactions.filter((t) => t.id !== id),
-          }))
-        }
+        if (error) throw error
+        set((state) => ({ transactions: state.transactions.filter((t) => t.id !== id) }))
       },
 
       updateTransaction: async (id, updates) => {
         const { session } = get()
-        if (!session?.user) return
+        if (!session?.user) throw new Error('Your private session is not ready. Refresh the page and try again.')
 
         const { data, error } = await supabase
           .from('transactions')
@@ -119,11 +116,9 @@ export const useStore = create<AppState>()(
           .select()
           .single()
 
-        if (!error && data) {
-          set((state) => ({
-            transactions: state.transactions.map((t) => (t.id === id ? (data as Transaction) : t)),
-          }))
-        }
+        if (error) throw error
+        if (!data) throw new Error('The transaction could not be updated.')
+        set((state) => ({ transactions: state.transactions.map((t) => (t.id === id ? (data as Transaction) : t)) }))
       },
 
       // Savings Goals
@@ -131,24 +126,26 @@ export const useStore = create<AppState>()(
       isLoadingGoals: false,
       fetchGoals: async () => {
         const { session } = get()
-        if (!session?.user) return
+        if (!session?.user) throw new Error('Your private session is not ready. Refresh the page and try again.')
 
         set({ isLoadingGoals: true })
+        try {
         const { data, error } = await supabase
           .from('savings_goals')
           .select('*')
           .eq('user_id', session.user.id)
           .order('created_at', { ascending: false })
 
-        if (!error && data) {
-          set({ goals: data as SavingsGoal[] })
+        if (error) throw error
+        set({ goals: (data || []) as SavingsGoal[] })
+        } finally {
+          set({ isLoadingGoals: false })
         }
-        set({ isLoadingGoals: false })
       },
 
       addGoal: async (goal) => {
         const { session } = get()
-        if (!session?.user) return
+        if (!session?.user) throw new Error('Your private session is not ready. Refresh the page and try again.')
 
         const { data, error } = await supabase
           .from('savings_goals')
@@ -156,16 +153,14 @@ export const useStore = create<AppState>()(
           .select()
           .single()
 
-        if (!error && data) {
-          set((state) => ({
-            goals: [data as SavingsGoal, ...state.goals],
-          }))
-        }
+        if (error) throw error
+        if (!data) throw new Error('The savings goal was not returned by the database.')
+        set((state) => ({ goals: [data as SavingsGoal, ...state.goals] }))
       },
 
       updateGoal: async (id, updates) => {
         const { session } = get()
-        if (!session?.user) return
+        if (!session?.user) throw new Error('Your private session is not ready. Refresh the page and try again.')
 
         const { data, error } = await supabase
           .from('savings_goals')
@@ -175,16 +170,14 @@ export const useStore = create<AppState>()(
           .select()
           .single()
 
-        if (!error && data) {
-          set((state) => ({
-            goals: state.goals.map((g) => (g.id === id ? (data as SavingsGoal) : g)),
-          }))
-        }
+        if (error) throw error
+        if (!data) throw new Error('The savings goal could not be updated.')
+        set((state) => ({ goals: state.goals.map((g) => (g.id === id ? (data as SavingsGoal) : g)) }))
       },
 
       deleteGoal: async (id) => {
         const { session } = get()
-        if (!session?.user) return
+        if (!session?.user) throw new Error('Your private session is not ready. Refresh the page and try again.')
 
         const { error } = await supabase
           .from('savings_goals')
@@ -192,11 +185,8 @@ export const useStore = create<AppState>()(
           .eq('id', id)
           .eq('user_id', session.user.id)
 
-        if (!error) {
-          set((state) => ({
-            goals: state.goals.filter((g) => g.id !== id),
-          }))
-        }
+        if (error) throw error
+        set((state) => ({ goals: state.goals.filter((g) => g.id !== id) }))
       },
 
       addToGoal: async (id, amount) => {
