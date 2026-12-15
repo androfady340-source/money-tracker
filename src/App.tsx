@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { useStore } from './store/useStore'
 import { supabase } from './lib/supabase'
@@ -6,29 +6,7 @@ import { Dashboard } from './pages/Dashboard'
 import { TransactionsPage } from './pages/Transactions'
 import { GoalsPage } from './pages/Goals'
 import { SettingsPage } from './pages/Settings'
-import { AuthPage } from './pages/Auth'
 import { Loader2 } from 'lucide-react'
-
-function PrivateRoute({ children }: { children: React.ReactNode }) {
-  const { session } = useStore()
-  const location = useLocation()
-
-  if (!session) {
-    return <Navigate to="/auth" replace state={{ from: location }} />
-  }
-
-  return <>{children}</>
-}
-
-function PublicRoute({ children }: { children: React.ReactNode }) {
-  const { session } = useStore()
-
-  if (session) {
-    return <Navigate to="/" replace />
-  }
-
-  return <>{children}</>
-}
 
 function LoadingScreen() {
   return (
@@ -40,7 +18,7 @@ function LoadingScreen() {
         <h1 className="text-3xl font-black text-gold-400 drop-shadow-[0_0_30px_rgba(245,197,66,0.4)] mb-2">
           MoneyFlow
         </h1>
-        <p className="text-text-muted">جاري التحميل...</p>
+        <p className="text-text-muted">جاري تجهيز مساحتك المالية...</p>
         <Loader2 className="w-8 h-8 mx-auto mt-4 text-gold-400 animate-spin" />
       </div>
     </div>
@@ -50,84 +28,87 @@ function LoadingScreen() {
 function App() {
   const { setSession, setUser, fetchTransactions, fetchGoals } = useStore()
   const [isLoading, setIsLoading] = useState(true)
+  const [authError, setAuthError] = useState<string | null>(null)
 
   useEffect(() => {
-    // Get initial session
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      if (session) {
-        setSession(session)
-        setUser({
-          id: session.user.id,
-          full_name: session.user.user_metadata?.full_name,
-          avatar_url: session.user.user_metadata?.avatar_url,
-          currency: 'EGP',
-          created_at: session.user.created_at,
-        })
-        fetchTransactions()
-        fetchGoals()
-      }
-      setIsLoading(false)
-    })
+    let isMounted = true
 
-    // Listen for auth changes
+    const applySession = (session: Awaited<ReturnType<typeof supabase.auth.getSession>>['data']['session']) => {
+      if (!session || !isMounted) return
+
+      setSession(session)
+      setUser({
+        id: session.user.id,
+        full_name: session.user.user_metadata?.full_name || 'مساحة شخصية',
+        avatar_url: session.user.user_metadata?.avatar_url,
+        currency: 'EGP',
+        created_at: session.user.created_at,
+      })
+      void fetchTransactions()
+      void fetchGoals()
+    }
+
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === 'SIGNED_IN' && session) {
-        setSession(session)
-        setUser({
-          id: session.user.id,
-          full_name: session.user.user_metadata?.full_name,
-          avatar_url: session.user.user_metadata?.avatar_url,
-          currency: 'EGP',
-          created_at: session.user.created_at,
-        })
-        fetchTransactions()
-        fetchGoals()
+        applySession(session)
       } else if (event === 'SIGNED_OUT') {
         setSession(null)
         setUser(null)
       }
     })
 
-    return () => subscription.unsubscribe()
+    const initialize = async () => {
+      try {
+        const { data: { session }, error: sessionError } = await supabase.auth.getSession()
+        if (sessionError) throw sessionError
+
+        if (session) {
+          applySession(session)
+        } else {
+          // Create a private Supabase anonymous account instead of showing a login screen.
+          const { data, error } = await supabase.auth.signInAnonymously()
+          if (error) throw error
+          applySession(data.session)
+        }
+      } catch (error) {
+        console.error('Unable to initialize MoneyFlow session:', error)
+        if (isMounted) {
+          setAuthError('تعذر تجهيز مساحتك المالية. تأكد من إعداد Supabase وتفعيل Anonymous Sign-Ins.')
+        }
+      } finally {
+        if (isMounted) setIsLoading(false)
+      }
+    }
+
+    void initialize()
+
+    return () => {
+      isMounted = false
+      subscription.unsubscribe()
+    }
   }, [setSession, setUser, fetchTransactions, fetchGoals])
 
-  if (isLoading) {
-    return <LoadingScreen />
+  if (isLoading) return <LoadingScreen />
+
+  if (authError) {
+    return (
+      <div className="min-h-screen bg-bg flex items-center justify-center p-6">
+        <div className="max-w-md text-center relative z-10">
+          <div className="text-5xl mb-4">⚠️</div>
+          <h1 className="text-2xl font-bold text-text mb-3">تعذر تشغيل MoneyFlow</h1>
+          <p className="text-text-muted leading-8">{authError}</p>
+        </div>
+      </div>
+    )
   }
 
   return (
     <BrowserRouter>
       <Routes>
-        {/* Public Routes */}
-        <Route path="/auth" element={
-          <PublicRoute>
-            <AuthPage />
-          </PublicRoute>
-        } />
-
-        {/* Protected Routes */}
-        <Route path="/" element={
-          <PrivateRoute>
-            <Dashboard />
-          </PrivateRoute>
-        } />
-        <Route path="/transactions" element={
-          <PrivateRoute>
-            <TransactionsPage />
-          </PrivateRoute>
-        } />
-        <Route path="/goals" element={
-          <PrivateRoute>
-            <GoalsPage />
-          </PrivateRoute>
-        } />
-        <Route path="/settings" element={
-          <PrivateRoute>
-            <SettingsPage />
-          </PrivateRoute>
-        } />
-
-        {/* Redirect */}
+        <Route path="/" element={<Dashboard />} />
+        <Route path="/transactions" element={<TransactionsPage />} />
+        <Route path="/goals" element={<GoalsPage />} />
+        <Route path="/settings" element={<SettingsPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
