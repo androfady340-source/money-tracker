@@ -102,17 +102,17 @@ export function TransactionForm({ initialData, initialType, onSubmit, onCancel }
               className={cn(
                 'flex-1 flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-all duration-200',
                 type === t
-                  ? 'border-gold-500 bg-gold-500/10'
+                  ? (t === 'income' ? 'border-green-400 bg-green-400/10 shadow-[0_0_24px_rgba(52,211,153,.12)]' : 'border-red-400 bg-red-400/10 shadow-[0_0_24px_rgba(248,113,113,.12)]')
                   : 'border-border hover:border-border-light bg-surface'
               )}
             >
               <span className={cn('text-3xl', t === 'income' ? 'text-green-400' : 'text-red-400')}>
                 {t === 'income' ? <ArrowDownLeft className="h-7 w-7" /> : <ArrowUpLeft className="h-7 w-7" />}
               </span>
-              <span className={cn('font-semibold', type === t ? 'text-gold-400' : 'text-text')}>
+              <span className={cn('font-semibold', type === t ? (t === 'income' ? 'text-green-300' : 'text-red-300') : 'text-text')}>
                 {t === 'income' ? 'Income' : 'Expense'}
               </span>
-              <span className={cn('text-xs', type === t ? 'text-gold-400' : 'text-text-dim')}>
+              <span className={cn('text-xs', type === t ? (t === 'income' ? 'text-green-300' : 'text-red-300') : 'text-text-dim')}>
                 {t === 'income' ? '+' : '−'} amount
               </span>
             </button>
@@ -122,7 +122,7 @@ export function TransactionForm({ initialData, initialType, onSubmit, onCancel }
 
       {/* Amount */}
       <Input
-        label="Amount"
+        label={type === 'income' ? 'Income Amount' : 'Expense Amount'}
         type="number"
         step="0.01"
         min="0.01"
@@ -188,7 +188,7 @@ export function TransactionForm({ initialData, initialType, onSubmit, onCancel }
           Cancel
         </Button>
         <Button type="submit" variant={type === 'income' ? 'primary' : 'danger'} className="flex-1" loading={isSubmitting} disabled={isSubmitting}>
-          {initialData ? 'Save changes' : type === 'income' ? 'Add Funds Income' : 'Add Funds Expense'}
+          {initialData ? 'Save Changes' : type === 'income' ? 'Add Income' : 'Add Expense'}
         </Button>
       </div>
     </form>
