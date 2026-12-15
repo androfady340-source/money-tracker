@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { CATEGORIES, getCategoryById } from '../../lib/utils'
+import { CATEGORIES, getCategoryById, getErrorMessage } from '../../lib/utils'
 import { Button } from '../ui/Button'
 import { Input } from '../ui/Input'
 import { cn } from '../../lib/utils'
@@ -82,7 +82,7 @@ export function TransactionForm({ initialData, initialType, onSubmit, onCancel }
         date,
       })
     } catch (error) {
-      setSubmitError(error instanceof Error ? error.message : 'Unable to save this transaction. Please try again.')
+      setSubmitError(getErrorMessage(error, 'Unable to save this transaction. Please try again.'))
     } finally {
       setIsSubmitting(false)
     }
