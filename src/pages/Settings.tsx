@@ -5,11 +5,12 @@ import { useStore } from '../store/useStore'
 import { Navbar } from '../components/Layout/Navbar'
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/Card'
 import { Button } from '../components/ui/Button'
-import { Bell, Shield, Palette, Database, Moon, User } from 'lucide-react'
+import { Shield, Palette, Database, User, Trash2 } from 'lucide-react'
 import { cn } from '../lib/utils'
 
 export function SettingsPage() {
-  const { user, session, setUser } = useStore()
+  const { user, session, setUser, transactions, goals } = useStore()
+  const [saveError, setSaveError] = useState<string | null>(null)
   const [activeTab, setActiveTab] = useState<'profile' | 'preferences' | 'security' | 'data'>('profile')
   const [currency, setCurrency] = useState(user?.currency || 'EGP')
   const [accentTheme, setAccentTheme] = useState(() => localStorage.getItem('moneyflow-accent') || 'emerald')
@@ -43,11 +44,32 @@ export function SettingsPage() {
         .from('profiles')
         .update({ currency })
         .eq('id', session?.user?.id)
-      if (!error && user) {
-        setUser({ ...user, currency })
-      }
+      if (error) throw error
+      if (user) setUser({ ...user, currency })
+      localStorage.setItem('moneyflow-currency', currency)
+      setSaveError(null)
+    } catch (error) {
+      setSaveError(error instanceof Error ? error.message : 'Unable to save your preferences.')
     } finally {
       setSaving(false)
+    }
+  }
+
+  const handleClearData = async () => {
+    if (!session?.user?.id) return
+    const confirmed = window.confirm('Permanently delete all transactions and savings goals? This cannot be undone.')
+    if (!confirmed) return
+    try {
+      const { supabase } = await import('../lib/supabase')
+      const [transactionResult, goalResult] = await Promise.all([
+        supabase.from('transactions').delete().eq('user_id', session.user.id),
+        supabase.from('savings_goals').delete().eq('user_id', session.user.id),
+      ])
+      if (transactionResult.error) throw transactionResult.error
+      if (goalResult.error) throw goalResult.error
+      useStore.setState({ transactions: [], goals: [] })
+    } catch (error) {
+      window.alert(error instanceof Error ? error.message : 'Unable to clear your data.')
     }
   }
 
@@ -130,9 +152,10 @@ export function SettingsPage() {
             </CardHeader>
             <CardContent>
               <form onSubmit={handleSaveProfile} className="space-y-5">
+                {saveError && <p role="alert" className="rounded-xl border border-red-400/20 bg-red-400/10 px-4 py-3 text-sm text-red-300">{saveError}</p>}
                 <div className="flex items-center gap-4">
                   <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-gold-500 to-gold-600 flex items-center justify-center font-bold text-bg text-3xl flex-shrink-0">
-                    {user?.full_name?.[0]?.toUpperCase() || 'م'}
+                    {user?.full_name?.[0]?.toUpperCase() || 'M'}
                   </div>
                   <div>
                     <p className="text-xl font-semibold text-text">{user?.full_name || 'User'}</p>
@@ -258,7 +281,7 @@ export function SettingsPage() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Database className="w-5 h-5 text-gold-400" />
-                إدارة Data
+                Data Management
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-6">
@@ -269,7 +292,7 @@ export function SettingsPage() {
                       <Database className="w-5 h-5 text-green-400" />
                     </div>
                     <div>
-                      <p className="font-medium text-text">تصدير Data</p>
+                      <p className="font-medium text-text">Export Data</p>
                       <p className="text-sm text-text-muted">Download a backup of your transactions and goals (JSON)</p>
                     </div>
                   </div>
@@ -286,11 +309,11 @@ export function SettingsPage() {
                       <Database className="w-5 h-5 text-red-400" />
                     </div>
                     <div>
-                      <p className="font-medium text-text">مسح جميع Data</p>
+                      <p className="font-medium text-text">Clear All Data</p>
                       <p className="text-sm text-text-muted">Permanently delete all transactions and savings goals. This cannot be undone.</p>
                     </div>
                   </div>
-                  <Button variant="danger" size="sm" disabled>Coming soon</Button>
+                  <Button variant="danger" size="sm" onClick={handleClearData}><Trash2 className="mr-2 h-4 w-4"/>Clear Data</Button>
                 </div>
               </div>
 
@@ -298,11 +321,11 @@ export function SettingsPage() {
                 <p className="font-medium text-text mb-2">Storage Overview</p>
                 <div className="grid grid-cols-2 gap-4 text-center">
                   <div className="p-3 bg-surface rounded-xl">
-                    <p className="text-2xl font-black text-gold-400">{useStore.getState().transactions.length}</p>
+                    <p className="text-2xl font-black text-gold-400">{transactions.length}</p>
                     <p className="text-xs">Transactions</p>
                   </div>
                   <div className="p-3 bg-surface rounded-xl">
-                    <p className="text-2xl font-black text-green-400">{useStore.getState().goals.length}</p>
+                    <p className="text-2xl font-black text-green-400">{goals.length}</p>
                     <p className="text-xs">Goals</p>
                   </div>
                 </div>
