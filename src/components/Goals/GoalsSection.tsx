@@ -2,7 +2,7 @@
 
 import { useStore } from '../../store/useStore'
 import { formatCurrency } from '../../lib/utils'
-import { Plus, Trash2, Edit2, CheckCircle, Target } from 'lucide-react'
+import { Plus, Trash2, Edit2, CheckCircle, Target, House, CarFront, Plane, Laptop, Smartphone, GraduationCap, Gem, Umbrella, Gamepad2, Camera, Watch } from 'lucide-react'
 import { Card } from '../ui/Card'
 import { Button } from '../ui/Button'
 import { Modal, ConfirmDialog } from '../ui/Modal'
@@ -11,7 +11,7 @@ import { Input } from '../ui/Input'
 import { cn } from '../../lib/utils'
 import { useState } from 'react'
 
-export function GoalsSection() {
+const GOAL_ICON_MAP = { target: Target, house: House, car: CarFront, plane: Plane, laptop: Laptop, smartphone: Smartphone, graduation: GraduationCap, gem: Gem, umbrella: Umbrella, gamepad: Gamepad2, camera: Camera, watch: Watch }\n\nexport function GoalsSection() {
   const { goals, addGoal, updateGoal, deleteGoal, addToGoal } = useStore()
   const [editingId, setEditingId] = useState<string | null>(null)
   const [showForm, setShowForm] = useState(false)
@@ -236,7 +236,7 @@ function GoalCard({
 }) {
   const progress = goal.target_amount > 0 ? (goal.current_amount / goal.target_amount) * 100 : 0
   const isCompleted = goal.current_amount >= goal.target_amount
-  const remaining = Math.max(0, goal.target_amount - goal.current_amount)
+  const remaining = Math.max(0, goal.target_amount - goal.current_amount)\n  const GoalIcon = GOAL_ICON_MAP[goal.icon as keyof typeof GOAL_ICON_MAP] || Target
 
   return (
     <Card
@@ -255,7 +255,7 @@ function GoalCard({
               className="w-14 h-14 rounded-2xl flex items-center justify-center text-2xl"
               style={{ background: `linear-gradient(135deg, ${goal.color}20, ${goal.color}40)` }}
             >
-              <Target className="h-6 w-6" style={{color:goal.color}}/>
+              <GoalIcon className="h-6 w-6" style={{color:goal.color}}/>
             </div>
             <div>
               <h3 className="font-semibold text-text">{goal.name}</h3>
