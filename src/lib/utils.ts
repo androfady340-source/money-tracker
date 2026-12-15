@@ -21,7 +21,7 @@ export function formatNumber(num: number): string {
 
 export function parseLocalDate(date: string | Date): Date {
   if (date instanceof Date) return date
-  return /^\\d{4}-\\d{2}-\\d{2}$/.test(date) ? new Date(`${date}T00:00:00`) : new Date(date)
+  return date.length === 10 && date[4] === '-' && date[7] === '-' ? new Date(`${date}T00:00:00`) : new Date(date)
 }
 
 export function formatDate(date: string | Date): string {
