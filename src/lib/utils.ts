@@ -80,3 +80,14 @@ export function getCategoryById(id: string, type: 'income' | 'expense'): Categor
 export function getAllCategories(type: 'income' | 'expense'): readonly Category[] {
   return CATEGORIES[type]
 }
+
+export function getErrorMessage(error: unknown, fallback = 'Something went wrong. Please try again.'): string {
+  if (error instanceof Error && error.message) return error.message
+  if (error && typeof error === 'object') {
+    const value = error as { message?: unknown; details?: unknown; hint?: unknown; code?: unknown }
+    const parts = [value.message, value.details, value.hint, value.code]
+      .filter((part): part is string => typeof part === 'string' && part.trim().length > 0)
+    if (parts.length) return parts.join(' — ')
+  }
+  return fallback
+}
