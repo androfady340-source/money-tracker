@@ -5,7 +5,6 @@ import { useStore } from '../store/useStore'
 import { Navbar } from '../components/Layout/Navbar'
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/Card'
 import { Button } from '../components/ui/Button'
-import { Input } from '../components/ui/Input'
 import { Bell, Shield, Palette, Database, Moon, User } from 'lucide-react'
 import { cn } from '../lib/utils'
 
@@ -125,18 +124,20 @@ export function SettingsPage() {
                 </div>
 
                 <div className="pt-4 border-t border-border">
-                  <Input
-                    label="العملة المفضلة"
-                    type="select"
-                    value={currency}
-                    onChange={(e) => setCurrency(e.target.value)}
-                  >
-                    <option value="EGP">الجنيه المصري (EGP)</option>
-                    <option value="USD">الدولار الأمريكي (USD)</option>
-                    <option value="SAR">الريال السعودي (SAR)</option>
-                    <option value="AED">الدرهم الإماراتي (AED)</option>
-                    <option value="EUR">اليورو (EUR)</option>
-                  </Input>
+                  <label className="block">
+                    <span className="block text-sm font-medium text-text-muted mb-2">العملة المفضلة</span>
+                    <select
+                      value={currency}
+                      onChange={(e) => setCurrency(e.target.value)}
+                      className="w-full px-4 py-3 bg-surface border border-border rounded-xl text-text transition-all duration-200 focus:outline-none focus:border-gold-500 focus:ring-2 focus:ring-gold-500/20 hover:border-border-light"
+                    >
+                      <option value="EGP">الجنيه المصري (EGP)</option>
+                      <option value="USD">الدولار الأمريكي (USD)</option>
+                      <option value="SAR">الريال السعودي (SAR)</option>
+                      <option value="AED">الدرهم الإماراتي (AED)</option>
+                      <option value="EUR">اليورو (EUR)</option>
+                    </select>
+                  </label>
                 </div>
 
                 <Button type="submit" variant="primary" loading={saving} className="w-full sm:w-auto">
