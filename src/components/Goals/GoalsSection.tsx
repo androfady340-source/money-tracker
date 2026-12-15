@@ -2,7 +2,7 @@
 
 import { useStore } from '../../store/useStore'
 import { formatCurrency } from '../../lib/utils'
-import { Plus, Trash2, Edit2, CheckCircle } from 'lucide-react'
+import { Plus, Trash2, Edit2, CheckCircle, Target } from 'lucide-react'
 import { Card } from '../ui/Card'
 import { Button } from '../ui/Button'
 import { Modal, ConfirmDialog } from '../ui/Modal'
@@ -102,7 +102,7 @@ export function GoalsSection() {
       {/* Goals Grid */}
       {goals.length === 0 ? (
         <Card className="text-center py-16 card-entrance">
-          <div className="text-7xl mb-4">🎯</div>
+          <Target className="mx-auto mb-4 h-12 w-12 text-green-300"/>
           <h3 className="text-xl font-semibold text-text mb-2">لا توجد أهداف بعد</h3>
           <p className="text-text-muted mb-6">ابدأ بتحديد هدف ادخار لأول مرة</p>
           <Button onClick={() => setShowForm(true)}>إنشاء هدف جديد</Button>
@@ -255,7 +255,7 @@ function GoalCard({
               className="w-14 h-14 rounded-2xl flex items-center justify-center text-2xl"
               style={{ background: `linear-gradient(135deg, ${goal.color}20, ${goal.color}40)` }}
             >
-              {goal.icon}
+              <Target className="h-6 w-6" style={{color:goal.color}}/>
             </div>
             <div>
               <h3 className="font-semibold text-text">{goal.name}</h3>
