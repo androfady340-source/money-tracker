@@ -1,6 +1,4 @@
-'use client'
-
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useStore } from '../store/useStore'
 import { BalanceCard } from '../components/Dashboard/BalanceCard'
 import { ChartsSection } from '../components/Dashboard/Charts'
@@ -9,148 +7,115 @@ import { MoneyAnimation } from '../components/MoneyAnimation'
 import { Card } from '../components/ui/Card'
 import { Button } from '../components/ui/Button'
 import { formatCurrency } from '../lib/utils'
-import { Plus, ArrowUpRight } from 'lucide-react'
+import { Plus, ArrowUpRight, ArrowDownLeft, ArrowUpLeft, Activity, Download, Sparkles, ShieldCheck, WalletCards } from 'lucide-react'
 import { cn } from '../lib/utils'
 
-export function Dashboard() {
-  const {
-    transactions,
-    fetchTransactions,
-    fetchGoals,
-    showMoneyAnimation,
-  } = useStore()
+type InstallPromptEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }> }
 
+export function Dashboard() {
+  const { transactions, fetchTransactions, fetchGoals, showMoneyAnimation } = useStore()
+  const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null)
   useEffect(() => {
     fetchTransactions()
     fetchGoals()
+    const handler = (event: Event) => { event.preventDefault(); setInstallPrompt(event as InstallPromptEvent) }
+    window.addEventListener('beforeinstallprompt', handler)
+    return () => window.removeEventListener('beforeinstallprompt', handler)
   }, [fetchTransactions, fetchGoals])
 
   const latestTransaction = transactions[0]
+  const currentMonth = new Date().getMonth()
+  const currentYear = new Date().getFullYear()
+  const monthTransactions = transactions.filter(tx => {
+    const date = new Date(tx.date)
+    return date.getMonth() === currentMonth && date.getFullYear() === currentYear
+  })
+  const monthIncome = monthTransactions.filter(tx => tx.type === 'income').reduce((sum, tx) => sum + tx.amount, 0)
+  const monthExpense = monthTransactions.filter(tx => tx.type === 'expense').reduce((sum, tx) => sum + tx.amount, 0)
+
+  const installApp = async () => {
+    if (!installPrompt) return
+    await installPrompt.prompt()
+    await installPrompt.userChoice
+    setInstallPrompt(null)
+  }
 
   return (
     <div className="min-h-screen bg-bg">
-      {/* Animated Background */}
       <div className="bg-glow" aria-hidden="true" />
       <div className="bg-grid fixed inset-0 pointer-events-none z-0" aria-hidden="true" />
-
       <Navbar />
+      <main className="relative z-10 mx-auto max-w-[1440px] px-4 pb-28 pt-24 sm:px-6 lg:px-10">
+        <section className="mb-8 flex flex-col justify-between gap-5 md:flex-row md:items-end">
+          <div className="card-entrance">
+            <div className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-[.24em] text-green-400">
+              <span className="h-2 w-2 rounded-full bg-green-400 shadow-[0_0_14px_#20d69a]" />
+              PERSONAL FINANCE / OVERVIEW
+            </div>
+            <h1 className="text-3xl font-black tracking-tight text-text md:text-5xl">سيطر على أموالك.</h1>
+            <p className="mt-3 max-w-xl text-sm leading-7 text-text-muted md:text-base">كل دخل، كل مصروف، وكل قرار مالي في مكان واحد. الصورة واضحة من أول نظرة.</p>
+          </div>
+          <div className="flex flex-wrap items-center gap-3 card-entrance stagger-1">
+            {installPrompt && <Button onClick={installApp} className="gap-2"><Download className="h-4 w-4" /> تثبيت التطبيق</Button>}
+            <Button variant="secondary" onClick={() => window.dispatchEvent(new CustomEvent('open-add-transaction'))} className="gap-2"><Plus className="h-4 w-4" /> إضافة حركة</Button>
+          </div>
+        </section>
 
-      <main className="pt-20 pb-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto relative z-10">
-        {/* Welcome Header */}
-        <div className="mb-8 card-entrance">
-          <h1 className="text-3xl md:text-4xl font-black text-text mb-2">
-            مرحباً بك في MoneyFlow 👋
-          </h1>
-          <p className="text-text-muted">
-            تتبع مصاريفك، حقق أهدافك، وابنِ ثروتك بذكاء
-          </p>
-        </div>
-
-        {/* Balance Cards */}
-        <BalanceCard />
-
-        {/* Quick Action - Add Transaction */}
-        <div className="mb-8 card-entrance stagger-3">
-          <Card className="glass-gold" padding="lg">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-              <div className="flex items-center gap-4">
-                <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-gold-500/20 to-green-500/20 flex items-center justify-center">
-                  <Plus className="w-8 h-8 text-gold-400" />
-                </div>
-                <div>
-                  <h3 className="text-lg font-semibold text-text">إضافة معاملة سريعة</h3>
-                  <p className="text-sm text-text-muted">سجل دخل أو مصروف في ثوانٍ</p>
-                </div>
-              </div>
-              <Button onClick={() => window.dispatchEvent(new CustomEvent('open-add-transaction'))} className="gap-2">
-                <Plus className="w-5 h-5" />
-                معاملة جديدة
-              </Button>
+        <section className="mb-7 grid gap-5 xl:grid-cols-[1.55fr_.85fr]">
+          <BalanceCard />
+          <Card className="relative min-h-[245px] overflow-hidden border-green-400/15 bg-[#0c1711]" padding="lg">
+            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_80%_45%,rgba(32,214,154,.13),transparent_58%)]" />
+            <div className="coin-stage" aria-hidden="true">
+              <div className="coin-shadow" />
+              <div className="coin-orbit"><div className="coin-disc" /></div>
+            </div>
+            <div className="relative z-10 max-w-[55%]">
+              <span className="text-[10px] font-bold tracking-[.25em] text-gold-400">YOUR MONEY. YOUR RULES.</span>
+              <h2 className="mt-3 text-2xl font-extrabold leading-tight text-white">خلي كل جنيه<br/>له اتجاه.</h2>
+              <p className="mt-3 text-xs leading-6 text-text-muted">سجّل الحركة في لحظتها، وشوف تأثيرها على رصيدك فوراً.</p>
+              <div className="mt-5 flex items-center gap-2 text-xs text-green-300"><ShieldCheck className="h-4 w-4"/> بياناتك محفوظة في مساحتك الخاصة</div>
             </div>
           </Card>
-        </div>
+        </section>
 
-        {/* Charts Section */}
-        <ChartsSection />
-
-        {/* Recent Transactions Preview */}
-        {transactions.length > 0 && (
-          <div className="card-entrance stagger-4">
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-xl font-bold text-text">أحدث المعاملات</h2>
-              <a
-                href="/transactions"
-                onClick={(e) => {
-                  e.preventDefault()
-                  window.history.pushState(null, '', '/transactions')
-                  window.dispatchEvent(new PopStateEvent('popstate'))
-                }}
-                className="text-sm text-gold-400 hover:text-gold-300 font-medium flex items-center gap-1"
-              >
-                عرض الكل
-                <ArrowUpRight className="w-4 h-4" />
-              </a>
+        <section className="mb-7 grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <Card className="glass-hover" padding="md">
+            <div className="flex items-center justify-between">
+              <div><p className="text-xs text-text-muted">الدخل هذا الشهر</p><p className="mt-2 text-2xl font-black tabular-nums text-green-400">{formatCurrency(monthIncome)}</p><p className="mt-1 text-xs text-text-dim">{monthTransactions.filter(t=>t.type==='income').length} عملية واردة</p></div>
+              <div className="rounded-2xl border border-green-400/15 bg-green-400/10 p-3 text-green-400"><ArrowDownLeft className="h-6 w-6"/></div>
             </div>
-            <Card padding="none">
-              <div className="divide-y divide-border">
-                {transactions.slice(0, 5).map((tx, index) => {
-                  const isIncome = tx.type === 'income'
-                  return (
-                    <div
-                      key={tx.id}
-                      className={cn(
-                        'flex items-center justify-between p-4 hover:bg-surface-hover transition-colors',
-                        'transaction-item'
-                      )}
-                      style={{ animationDelay: `${index * 0.05}s` }}
-                    >
-                      <div className="flex items-center gap-4">
-                        <div
-                          className={cn(
-                            'w-10 h-10 rounded-xl flex items-center justify-center text-lg',
-                            isIncome ? 'bg-green-500/20 text-green-400' : 'bg-red-500/20 text-red-400'
-                          )}
-                        >
-                          {isIncome ? '+' : '−'}
-                        </div>
-                        <div>
-                          <p className="font-medium text-text">{tx.category_name}</p>
-                          <p className="text-xs text-text-muted">{new Date(tx.date).toLocaleDateString('ar-EG')}</p>
-                        </div>
-                      </div>
-                      <span
-                        className={cn(
-                          'font-black tabular-nums',
-                          isIncome ? 'text-green-400' : 'text-red-400'
-                        )}
-                      >
-                        {isIncome ? '+' : '−'}{formatCurrency(tx.amount)}
-                      </span>
-                    </div>
-                  )
-                })}
-              </div>
-            </Card>
+          </Card>
+          <Card className="glass-hover" padding="md">
+            <div className="flex items-center justify-between">
+              <div><p className="text-xs text-text-muted">المصروف هذا الشهر</p><p className="mt-2 text-2xl font-black tabular-nums text-red-300">{formatCurrency(monthExpense)}</p><p className="mt-1 text-xs text-text-dim">{monthTransactions.filter(t=>t.type==='expense').length} عملية صادرة</p></div>
+              <div className="rounded-2xl border border-red-400/15 bg-red-400/10 p-3 text-red-300"><ArrowUpLeft className="h-6 w-6"/></div>
+            </div>
+          </Card>
+        </section>
+
+        <section className="mb-8 grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <button onClick={() => { window.dispatchEvent(new CustomEvent('open-add-transaction', { detail: { type: 'income' } })) }} className="group flex items-center justify-between rounded-2xl border border-green-400/25 bg-gradient-to-l from-green-400/10 to-transparent p-5 text-right transition hover:border-green-300/55 hover:bg-green-400/10">
+            <div className="flex items-center gap-4"><span className="rounded-xl bg-green-400/15 p-3 text-green-300"><ArrowDownLeft className="h-6 w-6"/></span><span><strong className="block text-base text-text">تسجيل دخل جديد</strong><small className="mt-1 block text-xs text-text-muted">أضف مبلغ دخل إلى رصيدك</small></span></div><Plus className="h-5 w-5 text-green-300 transition group-hover:rotate-90"/>
+          </button>
+          <button onClick={() => { window.dispatchEvent(new CustomEvent('open-add-transaction', { detail: { type: 'expense' } })) }} className="group flex items-center justify-between rounded-2xl border border-red-300/20 bg-gradient-to-l from-red-400/10 to-transparent p-5 text-right transition hover:border-red-300/50 hover:bg-red-400/10">
+            <div className="flex items-center gap-4"><span className="rounded-xl bg-red-400/10 p-3 text-red-300"><ArrowUpLeft className="h-6 w-6"/></span><span><strong className="block text-base text-text">تسجيل مصروف جديد</strong><small className="mt-1 block text-xs text-text-muted">اخصم المبلغ من رصيدك المتاح</small></span></div><Plus className="h-5 w-5 text-red-300 transition group-hover:rotate-90"/>
+          </button>
+        </section>
+
+        <section className="mb-8"><div className="mb-4 flex items-center gap-2"><Activity className="h-5 w-5 text-green-400"/><h2 className="text-lg font-bold">الصورة المالية</h2><span className="text-xs text-text-dim">/ ANALYTICS</span></div><ChartsSection /></section>
+
+        <section className="card-entrance stagger-3">
+          <div className="mb-4 flex items-center justify-between">
+            <div><h2 className="text-xl font-bold">آخر الحركات</h2><p className="mt-1 text-xs text-text-muted">متابعة آخر ما دخل وخرج من رصيدك</p></div>
+            <a href="/transactions" className="flex items-center gap-1 text-sm font-semibold text-green-300 hover:text-green-200">كل المعاملات <ArrowUpRight className="h-4 w-4"/></a>
           </div>
-        )}
+          <Card padding="none">
+            {transactions.length === 0 ? <div className="py-14 text-center"><WalletCards className="mx-auto mb-3 h-9 w-9 text-green-400/70"/><h3 className="font-bold">لسه مفيش حركات مالية</h3><p className="mt-2 text-sm text-text-muted">سجّل أول دخل أو مصروف عشان تبدأ تتابع رصيدك.</p></div> : <div className="divide-y divide-border/70">{transactions.slice(0,6).map((tx,index)=>{const incoming=tx.type==='income';return <div key={tx.id} className="flex items-center justify-between gap-4 px-4 py-4 transition hover:bg-green-400/[.035] sm:px-5" style={{animationDelay:`${index*.05}s`}}><div className="flex min-w-0 items-center gap-3"><span className={cn('rounded-xl p-2.5',incoming?'bg-green-400/10 text-green-300':'bg-red-400/10 text-red-300')}>{incoming?<ArrowDownLeft className="h-5 w-5"/>:<ArrowUpLeft className="h-5 w-5"/>}</span><div className="min-w-0"><p className="truncate text-sm font-semibold">{tx.category_name}</p><p className="mt-1 text-xs text-text-dim">{new Date(tx.date).toLocaleDateString('ar-EG')}</p></div></div><span className={cn('shrink-0 text-sm font-extrabold tabular-nums',incoming?'text-green-300':'text-red-300')}>{incoming?'+':'−'}{formatCurrency(tx.amount)}</span></div>})}</div>}
+          </Card>
+        </section>
       </main>
-
-      {/* Global Money Animation */}
-      {showMoneyAnimation && latestTransaction && (
-        <MoneyAnimation
-          type={latestTransaction.type}
-          amount={latestTransaction.amount}
-        />
-      )}
-
-      {/* Floating Action Button for Mobile */}
-      <button
-        onClick={() => window.dispatchEvent(new CustomEvent('open-add-transaction'))}
-        className="fab fixed bottom-6 right-6 lg:hidden z-40"
-        aria-label="إضافة معاملة جديدة"
-      >
-        <Plus className="w-7 h-7 text-bg mx-auto" />
-      </button>
+      {showMoneyAnimation && latestTransaction && <MoneyAnimation type={latestTransaction.type} amount={latestTransaction.amount}/>}
+      <button onClick={() => window.dispatchEvent(new CustomEvent('open-add-transaction'))} className="fab fixed bottom-5 left-5 z-40 grid place-items-center lg:hidden" aria-label="إضافة معاملة"><Plus className="h-7 w-7"/></button>
     </div>
   )
 }
