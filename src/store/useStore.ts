@@ -193,10 +193,11 @@ export const useStore = create<AppState>()(
 
       addToGoal: async (id, amount) => {
         const { session, goals } = get()
-        if (!session?.user) return
+        if (!session?.user) throw new Error('Your private session is not ready. Refresh the page and try again.')
+        if (!Number.isFinite(amount) || amount <= 0) throw new Error('Enter an amount greater than zero.')
 
         const goal = goals.find((g) => g.id === id)
-        if (!goal) return
+        if (!goal) throw new Error('This savings goal could not be found. Refresh the page and try again.')
 
         const newAmount = goal.current_amount + amount
         await get().updateGoal(id, { current_amount: newAmount })
