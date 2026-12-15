@@ -63,7 +63,7 @@ export function Modal({ isOpen, onClose, title, description, children, size = 'm
                   size="sm"
                   onClick={onClose}
                   className="p-1 hover:bg-surface-hover"
-                  aria-label="إغلاق"
+                  aria-label="Close"
                 >
                   <X className="w-5 h-5" />
                 </Button>
@@ -95,8 +95,8 @@ export function ConfirmDialog({
   onConfirm,
   title,
   message,
-  confirmText = 'تأكيد',
-  cancelText = 'إلغاء',
+  confirmText = 'Confirm',
+  cancelText = 'Cancel',
   variant = 'danger',
   loading = false,
 }: ConfirmDialogProps) {
