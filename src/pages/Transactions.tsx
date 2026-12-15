@@ -51,7 +51,7 @@ export function TransactionsPage() {
           <StatCard
             label="This Month"
             value={transactions.filter(t => {
-              const txDate = new Date(t.date)
+              const txDate = new Date(`${t.date}T00:00:00`)
               const now = new Date()
               return txDate.getMonth() === now.getMonth() && txDate.getFullYear() === now.getFullYear()
             }).length}
