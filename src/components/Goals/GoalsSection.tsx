@@ -336,7 +336,7 @@ function GoalCard({
           disabled={isCompleted}
           className="flex-1 gap-1"
         >
-          {isCompleted ? '✓ مكتمل' : '+ إضافة مبلغ'}
+          {isCompleted ? 'مكتمل' : '+ إضافة مبلغ'}
         </Button>
         <Button variant="ghost" size="sm" onClick={onEdit} className="p-2">
           <Edit2 className="w-4 h-4" />
