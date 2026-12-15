@@ -201,8 +201,10 @@ export const useStore = create<AppState>()(
       },
 
       addToGoal: async (id, amount) => {
-        const { session, goals } = get()
-        if (!session?.user) throw new Error('Your private session is not ready. Refresh the page and try again.')
+        const { goals } = get()
+        const { data: { session }, error: sessionError } = await supabase.auth.getSession()
+        if (sessionError) throw sessionError
+        if (!session?.user) throw new Error('Your private workspace session has expired. Refresh the page to reconnect.')
         if (!Number.isFinite(amount) || amount <= 0) throw new Error('Enter an amount greater than zero.')
 
         const goal = goals.find((g) => g.id === id)
