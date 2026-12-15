@@ -1,7 +1,7 @@
 'use client'
 
 import { useStore } from '../../store/useStore'
-import { formatCurrency, getCategoryById, CATEGORIES, parseLocalDate } from '../../lib/utils'
+import { formatCurrency, getCategoryById, CATEGORIES, parseLocalDate, getErrorMessage } from '../../lib/utils'
 import { Trash2, Edit2, Tag, Plus, ArrowDownLeft, ArrowUpRight } from 'lucide-react'
 import { Card } from '../ui/Card'
 import { Button } from '../ui/Button'
@@ -204,7 +204,7 @@ export function TransactionList() {
             await deleteTransaction(deleteConfirmId!)
             setDeleteConfirmId(null)
           } catch (error) {
-            window.alert(error instanceof Error ? error.message : 'Unable to delete this transaction.')
+            window.alert(getErrorMessage(error, 'Unable to delete this transaction.'))
           }
         }}
         title="Delete transaction"
