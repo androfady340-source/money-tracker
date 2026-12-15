@@ -2,13 +2,13 @@
 
 import { useStore } from '../../store/useStore'
 import { formatCurrency, formatRelativeTime, getCategoryById, CATEGORIES } from '../../lib/utils'
-import { Trash2, Edit2 } from 'lucide-react'
+import { Trash2, Edit2, Tag, Plus } from 'lucide-react'
 import { Card } from '../ui/Card'
 import { Button } from '../ui/Button'
 import { Modal, ConfirmDialog } from '../ui/Modal'
 import { TransactionForm } from './TransactionForm'
 import { cn } from '../../lib/utils'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 
 export function TransactionList() {
   const {
@@ -25,6 +25,17 @@ export function TransactionList() {
 
   const [editingId, setEditingId] = useState<string | null>(null)
   const [showForm, setShowForm] = useState(false)
+  const [newType, setNewType] = useState<'income' | 'expense'>('expense')
+
+  useEffect(() => {
+    const openForm = (event: Event) => {
+      const detail = (event as CustomEvent<{ type?: 'income' | 'expense' }>).detail
+      setNewType(detail?.type || 'expense')
+      setShowForm(true)
+    }
+    window.addEventListener('open-add-transaction', openForm)
+    return () => window.removeEventListener('open-add-transaction', openForm)
+  }, [])
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null)
 
   // Filter transactions
@@ -72,7 +83,7 @@ export function TransactionList() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="flex items-center gap-3">
           <Button onClick={() => setShowForm(true)} className="gap-2">
-            <span>+</span> معاملة جديدة
+            <Plus className="h-4 w-4"/> معاملة جديدة
           </Button>
         </div>
         <div className="flex items-center gap-3 flex-wrap">
@@ -110,7 +121,7 @@ export function TransactionList() {
         </div>
       ) : filteredTransactions.length === 0 ? (
         <Card className="text-center py-12">
-          <div className="text-6xl mb-4">📝</div>
+          <Tag className="mx-auto mb-4 h-10 w-10 text-green-300"/>
           <h3 className="text-xl font-semibold text-text mb-2">لا توجد معاملات</h3>
           <p className="text-text-muted mb-6">ابدأ بإضافة أول معاملة لك</p>
           <Button onClick={() => setShowForm(true)}>إضافة معاملة</Button>
@@ -169,6 +180,7 @@ export function TransactionList() {
         size="md"
       >
         <TransactionForm
+          initialType={newType}
           onSubmit={(data) => {
             addTransaction(data)
             setShowForm(false)
@@ -222,11 +234,7 @@ function TransactionItem({
           isIncome ? 'bg-green-500/20 text-green-400' : 'bg-red-500/20 text-red-400'
         )}
       >
-        {category?.icon ? (
-          <span className="text-2xl">{getCategoryEmoji(category.icon)}</span>
-        ) : (
-          isIncome ? '+' : '−'
-        )}
+        <Tag className="h-5 w-5"/>
       </div>
 
       <div className="flex-1 min-w-0">
@@ -276,21 +284,3 @@ function TransactionSkeleton() {
   )
 }
 
-function getCategoryEmoji(icon: string): string {
-  const emojiMap: Record<string, string> = {
-    'utensils': '🍔',
-    'bus': '🚌',
-    'gamepad-2': '🎮',
-    'shopping-bag': '🛍️',
-    'file-text': '📄',
-    'heart-pulse': '🏥',
-    'graduation-cap': '📚',
-    'more-horizontal': '📦',
-    'briefcase': '💼',
-    'laptop': '💻',
-    'trending-up': '📈',
-    'gift': '🎁',
-    'plus-circle': '➕',
-  }
-  return emojiMap[icon] || '📌'
-}
