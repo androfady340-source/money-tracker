@@ -1,167 +1,60 @@
-# 💰 MoneyFlow - تطبيق تتبع المصاريف الذكي
+# MoneyFlow — Personal Finance
 
-تطبيق حديث وجذاب لتتبع المصاريف الشخصية مع أنيميشن 3D مذهلة، رسوم بيانية تفاعلية، وأهداف ادخار ذكية. مبني بتقنيات حديثة وجاهز للنشر على Vercel.
+A responsive personal finance workspace for tracking income, expenses, available balance, spending patterns, and savings goals.
 
-## ✨ المميزات
+## Product
 
-### 🎨 تصميم مذهل
-- **Dark Mode افتراضي** مع ألوان ذهبية/خضراء أنيقة
-- **Glassmorphism** وتأثيرات ضبابية جميلة
-- **أنيميشن 3D للفلوس** باستخدام Three.js + CSS
-- **Micro-interactions** سلسة في كل تفاعل
+MoneyFlow follows a simple ledger model:
 
-### 📊 تتبع ذكي
-- إضافة دخل/مصروفات بفئات محددة
-- رسوم بيانية تفاعلية (Recharts)
-- فلترة حسب التاريخ والفئة
-- إحصائيات سريعة
+- Every income entry increases the available balance.
+- Every expense entry decreases the available balance.
+- Current balance is calculated from all recorded income minus all recorded expenses.
+- Transactions remain editable, filterable, and grouped by date.
+- Analytics summarize monthly activity and spending categories.
+- Savings goals track progress toward user-defined targets.
 
-### 🎯 أهداف ادخار
-- إنشاء أهداف بأيقونات وألوان مخصصة
-- تتبع التقدم بحلقات دائرية متحركة
-- إضافة مبالغ للهدف بسهولة
-- احتفال عند تحقيق الهدف
+## Experience
 
-### 🔐 دخول تلقائي بدون صفحة تسجيل
-- إنشاء جلسة Supabase مجهولة تلقائياً لكل متصفح
-- لا توجد صفحة تسجيل دخول أو إنشاء حساب
-- Row Level Security (RLS) يحافظ على فصل بيانات كل مساحة
+- Premium dark fintech interface with emerald and warm metallic accents.
+- Animated 3D coin artwork and lightweight transaction feedback effects.
+- Responsive desktop and mobile layouts.
+- Installable Progressive Web App with an offline application shell.
+- Arabic-first, right-to-left interface.
 
-### 📱 متجاوب بالكامل
-- Mobile-first design
-- PWA ready
-- يعمل على جميع الأجهزة
+## Stack
 
-## 🛠 التقنيات المستخدمة
+- React 19, TypeScript, Vite
+- Tailwind CSS 4
+- Supabase Auth and Postgres with Row Level Security
+- Zustand
+- Recharts
+- Lucide icons
 
-| التقنية | الاستخدام |
-|----------|-----------|
-| **React 18 + TypeScript** | الواجهة الأمامية |
-| **Vite** | أداة البناء السريعة |
-| **Tailwind CSS v4** | التصميم |
-| **Three.js** | أنيميشن 3D |
-| **Framer Motion** | الأنيميشن |
-| **Recharts** | الرسوم البيانية |
-| **Zustand** | إدارة الحالة |
-| **Supabase** | Backend + Auth + DB |
-| **React Router** | التوجيه |
+## Local setup
 
-## 🚀 البدء السريع
+1. Install Node.js 22 or newer.
+2. Install dependencies with `npm ci`.
+3. Copy `.env.example` to `.env`.
+4. Add your Supabase project URL and anon key.
+5. In Supabase, enable **Authentication → Sign In / Providers → Anonymous Sign-Ins**.
+6. Run `npm run dev`.
 
-### 1. استنساخ المشروع
-```bash
-git clone <repo-url>
-cd money-tracker
-```
+## Environment variables
 
-### 2. تثبيت التبعيات
-```bash
-npm install
-```
+- `VITE_SUPABASE_URL`
+- `VITE_SUPABASE_ANON_KEY`
 
-### 3. إعداد Supabase
+## Supabase
 
-1. أنشئ مشروع جديد على [Supabase](https://supabase.com)
-2. اذهب إلى **SQL Editor** وانسخ محتوى `supabase/schema.sql` وشغله
-3. من **Authentication → Sign In / Providers** فعّل **Anonymous Sign-Ins**
-4. احصل على `Project URL` و `anon public key` من **Settings > API**
+Run `supabase/schema.sql` in the Supabase SQL Editor. Keep Row Level Security enabled. Anonymous sessions are isolated by Supabase user ID; clearing browser storage can make an anonymous workspace inaccessible, so export backups regularly.
 
-### 4. متغيرات البيئة
-```bash
-cp .env.example .env
-```
+## Production
 
-عدل `.env`:
-```env
-VITE_SUPABASE_URL=https://your-project.supabase.co
-VITE_SUPABASE_ANON_KEY=your-anon-key-here
-```
+The repository is configured for Vercel:
 
-### 5. تشغيل التطوير
-```bash
-npm run dev
-```
+- Build command: `npm run build`
+- Output directory: `dist`
+- SPA route rewrites are configured in `vercel.json`.
+- The PWA service worker is served from `/sw.js`.
 
-افتح `http://localhost:5173`
-
-## 📦 النشر على Vercel
-
-### الطريقة السريعة (GitHub + Vercel)
-1. ادفع الكود لـ GitHub
-2. اذهب لـ [Vercel](https://vercel.com) → **Add New Project**
-3. اختر المستودع
-4. أضف متغيرات البيئة:
-   - `VITE_SUPABASE_URL`
-   - `VITE_SUPABASE_ANON_KEY`
-5. اضغط **Deploy** 🎉
-
-### باستخدام Vercel CLI
-```bash
-npm i -g vercel
-vercel login
-vercel --prod
-```
-
-## 🗄 هيكل قاعدة البيانات
-
-```sql
--- يتم تشغيله تلقائياً من supabase/schema.sql
-profiles        -- ملفات المستخدمين
-transactions    -- المعاملات (دخل/مصروف)
-savings_goals   -- أهداف الادخار
-```
-
-جميع الجداول محمية بـ **Row Level Security** - كل مستخدم يرى بياناته فقط.
-
-## 📁 هيكل المشروع
-
-```
-src/
-├── components/
-│   ├── ui/           # مكونات UI قابلة لإعادة الاستخدام
-│   ├── Dashboard/    # مكونات لوحة التحكم
-│   ├── Transactions/ # إدارة المعاملات
-│   ├── Goals/        # أهداف الادخار
-│   ├── Layout/       # التخطيط العام (Navbar)
-│   └── MoneyAnimation.tsx  # أنيميشن 3D للفلوس
-├── pages/            # صفحات التطبيق
-├── store/            # Zustand store
-├── lib/              # مكتبات مساعدة (Supabase, Utils)
-└── App.tsx           # التطبيق الرئيسي مع التوجيه
-```
-
-## 🎨 التخصيص
-
-### الألوان
-عدّل `src/index.css` في قسم `@theme`:
-```css
---color-gold: #f5c542;      /* اللون الذهبي الأساسي */
---color-green: #22c55e;     /* لون الدخل/النجاح */
---color-red: #ef4444;       /* لون المصروفات/الخطر */
-```
-
-### الفئات
-أضف/عدّل الفئات في `src/lib/utils.ts`:
-```typescript
-export const CATEGORIES = {
-  income: [...],
-  expense: [...],
-}
-```
-
-## 🔧 الأوامر المتاحة
-
-```bash
-npm run dev      # خادم التطوير
-npm run build    # بناء للإنتاج
-npm run preview  # معاينة البناء
-npm run lint     # فحص الكود
-```
-
-## 📝 رخصة
-
-MIT License - استخدمه بحرية في مشاريعك الشخصية والتجارية.
-
----
-
-صنع بـ ❤️ لتسهيل إدارة المال الشخصي
+Add the two Supabase environment variables in the Vercel project settings before deploying.
