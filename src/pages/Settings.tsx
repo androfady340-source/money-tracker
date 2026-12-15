@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useStore } from '../store/useStore'
 import { Navbar } from '../components/Layout/Navbar'
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/Card'
@@ -12,8 +12,26 @@ export function SettingsPage() {
   const { user, session, setUser } = useStore()
   const [activeTab, setActiveTab] = useState<'profile' | 'preferences' | 'security' | 'data'>('profile')
   const [currency, setCurrency] = useState(user?.currency || 'EGP')
-  const [darkMode, setDarkMode] = useState(true)
-  const [notifications, setNotifications] = useState(true)
+  const [accentTheme, setAccentTheme] = useState(() => localStorage.getItem('moneyflow-accent') || 'emerald')
+  useEffect(() => {
+    const palettes: Record<string, { main: string; light: string; dark: string; border: string }> = {
+      emerald: { main: '#20d69a', light: '#5af0ba', dark: '#0e9c70', border: '#20352b' },
+      ocean: { main: '#38bdf8', light: '#7dd3fc', dark: '#0284c7', border: '#1e3a50' },
+      violet: { main: '#a78bfa', light: '#c4b5fd', dark: '#7c3aed', border: '#382b55' },
+      amber: { main: '#fbbf24', light: '#fcd34d', dark: '#d97706', border: '#4a3920' },
+      rose: { main: '#fb7185', light: '#fda4af', dark: '#e11d48', border: '#4b2933' },
+    }
+    const palette = palettes[accentTheme] || palettes.emerald
+    const root = document.documentElement
+    root.style.setProperty('--color-green', palette.main)
+    root.style.setProperty('--color-green-300', palette.light)
+    root.style.setProperty('--color-green-400', palette.light)
+    root.style.setProperty('--color-green-500', palette.main)
+    root.style.setProperty('--color-green-600', palette.dark)
+    root.style.setProperty('--color-border', palette.border)
+    root.style.setProperty('--color-border-light', palette.dark)
+    localStorage.setItem('moneyflow-accent', accentTheme)
+  }, [accentTheme])
   const [saving, setSaving] = useState(false)
 
   const handleSaveProfile = async (e: React.FormEvent) => {
@@ -51,10 +69,10 @@ export function SettingsPage() {
   }
 
   const tabs = [
-    { id: 'profile', label: 'الملف الشخصي', icon: User },
-    { id: 'preferences', label: 'التفضيلات', icon: Palette },
-    { id: 'security', label: 'الأمان', icon: Shield },
-    { id: 'data', label: 'البيانات', icon: Database },
+    { id: 'profile', label: 'Profile', icon: User },
+    { id: 'preferences', label: 'Appearance', icon: Palette },
+    { id: 'security', label: 'Security', icon: Shield },
+    { id: 'data', label: 'Data', icon: Database },
   ]
 
   return (
@@ -67,8 +85,8 @@ export function SettingsPage() {
       <main className="pt-20 pb-24 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto relative z-10">
         {/* Header */}
         <div className="mb-8 card-entrance">
-          <h1 className="text-3xl md:text-4xl font-black text-text mb-2">الإعدادات</h1>
-          <p className="text-text-muted">تخصيص التطبيق حسب احتياجاتك</p>
+          <h1 className="text-3xl md:text-4xl font-black text-text mb-2">Settings</h1>
+          <p className="text-text-muted">Customize your MoneyFlow experience</p>
         </div>
 
         {/* Tabs */}
@@ -107,7 +125,7 @@ export function SettingsPage() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <User className="w-5 h-5 text-gold-400" />
-                الملف الشخصي
+                Profile
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -117,31 +135,31 @@ export function SettingsPage() {
                     {user?.full_name?.[0]?.toUpperCase() || 'م'}
                   </div>
                   <div>
-                    <p className="text-xl font-semibold text-text">{user?.full_name || 'مستخدم'}</p>
-                    <p className="text-text-muted text-sm">جلسة تلقائية — بدون تسجيل دخول</p>
-                    <p className="text-xs text-text-dim mt-1">عضو منذ {user ? new Date(user.created_at).toLocaleDateString('ar-EG') : 'غير معروف'}</p>
+                    <p className="text-xl font-semibold text-text">{user?.full_name || 'User'}</p>
+                    <p className="text-text-muted text-sm">Private session — no sign-in required</p>
+                    <p className="text-xs text-text-dim mt-1">Workspace created {user ? new Date(user.created_at).toLocaleDateString('ar-EG') : 'Unknown'}</p>
                   </div>
                 </div>
 
                 <div className="pt-4 border-t border-border">
                   <label className="block">
-                    <span className="block text-sm font-medium text-text-muted mb-2">العملة المفضلة</span>
+                    <span className="block text-sm font-medium text-text-muted mb-2">Preferred Currency</span>
                     <select
                       value={currency}
                       onChange={(e) => setCurrency(e.target.value)}
                       className="w-full px-4 py-3 bg-surface border border-border rounded-xl text-text transition-all duration-200 focus:outline-none focus:border-gold-500 focus:ring-2 focus:ring-gold-500/20 hover:border-border-light"
                     >
-                      <option value="EGP">الجنيه المصري (EGP)</option>
-                      <option value="USD">الدولار الأمريكي (USD)</option>
-                      <option value="SAR">الريال السعودي (SAR)</option>
-                      <option value="AED">الدرهم الإماراتي (AED)</option>
-                      <option value="EUR">اليورو (EUR)</option>
+                      <option value="EGP">Egyptian Pound (EGP)</option>
+                      <option value="USD">US Dollar (USD)</option>
+                      <option value="SAR">Saudi Riyal (SAR)</option>
+                      <option value="AED">UAE Dirham (AED)</option>
+                      <option value="EUR">Euro (EUR)</option>
                     </select>
                   </label>
                 </div>
 
                 <Button type="submit" variant="primary" loading={saving} className="w-full sm:w-auto">
-                  حفظ التغييرات
+                  Save Changes
                 </Button>
               </form>
             </CardContent>
@@ -154,62 +172,40 @@ export function SettingsPage() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Palette className="w-5 h-5 text-gold-400" />
-                التفضيلات
+                Appearance
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-6">
-              <div className="flex items-center justify-between p-4 bg-surface/50 rounded-xl">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-gold-500/20 flex items-center justify-center">
-                    <Moon className="w-5 h-5 text-gold-400" />
-                  </div>
-                  <div>
-                    <p className="font-medium text-text">الوضع الداكن</p>
-                    <p className="text-sm text-text-muted">تفعيل المظهر الداكن للتطبيق</p>
-                  </div>
+              <div className="space-y-4 rounded-xl border border-border bg-surface/50 p-4">
+                <div>
+                  <p className="font-semibold text-text">Accent Color</p>
+                  <p className="mt-1 text-sm text-text-muted">Choose the color used across highlights, controls, and data visualizations.</p>
                 </div>
-                <label className="relative inline-flex items-center cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={darkMode}
-                    onChange={(e) => {
-                      setDarkMode(e.target.checked)
-                      document.documentElement.classList.toggle('dark', e.target.checked)
-                    }}
-                    className="sr-only peer"
-                  />
-                  <div className="w-11 h-6 bg-border peer-focus:ring-2 peer-focus:ring-gold-500 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-gold-500"></div>
-                </label>
-              </div>
-
-              <div className="flex items-center justify-between p-4 bg-surface/50 rounded-xl">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-green-500/20 flex items-center justify-center">
-                    <Bell className="w-5 h-5 text-green-400" />
-                  </div>
-                  <div>
-                    <p className="font-medium text-text">الإشعارات</p>
-                    <p className="text-sm text-text-muted">تلقي تنبيهات للمعاملات والأهداف</p>
-                  </div>
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+                  {[
+                    { id: 'emerald', label: 'Emerald', color: '#20d69a' },
+                    { id: 'ocean', label: 'Ocean', color: '#38bdf8' },
+                    { id: 'violet', label: 'Violet', color: '#a78bfa' },
+                    { id: 'amber', label: 'Amber', color: '#fbbf24' },
+                    { id: 'rose', label: 'Rose', color: '#fb7185' },
+                  ].map((item) => (
+                    <button key={item.id} type="button" onClick={() => setAccentTheme(item.id)} aria-pressed={accentTheme === item.id}
+                      className={cn('flex items-center gap-2 rounded-xl border px-3 py-3 text-sm font-semibold transition', accentTheme === item.id ? 'border-white/40 bg-white/10 text-white' : 'border-border text-text-muted hover:bg-white/5')}>
+                      <span className="h-4 w-4 rounded-full ring-2 ring-white/15" style={{ background: item.color }} />
+                      {item.label}
+                    </button>
+                  ))}
                 </div>
-                <label className="relative inline-flex items-center cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={notifications}
-                    onChange={(e) => setNotifications(e.target.checked)}
-                    className="sr-only peer"
-                  />
-                  <div className="w-11 h-6 bg-border peer-focus:ring-2 peer-focus:ring-gold-500 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-500"></div>
-                </label>
               </div>
-
-              <div className="p-4 bg-surface/50 rounded-xl">
-                <p className="font-medium text-text mb-3">لغة التطبيق</p>
-                <select
-                  className="w-full bg-surface border border-border rounded-xl px-4 py-2.5 text-text focus:outline-none focus:border-gold-500"
-                >
-                  <option value="ar">العربية</option>
-                  <option value="en">English</option>
+              <div className="rounded-xl border border-border bg-surface/50 p-4">
+                <p className="font-semibold text-text">Currency</p>
+                <p className="mt-1 text-sm text-text-muted">Set the currency used for amounts throughout the workspace.</p>
+                <select value={currency} onChange={(event) => setCurrency(event.target.value)} className="input-field mt-3 max-w-sm">
+                  <option value="EGP">Egyptian Pound (EGP)</option>
+                  <option value="USD">US Dollar (USD)</option>
+                  <option value="SAR">Saudi Riyal (SAR)</option>
+                  <option value="AED">UAE Dirham (AED)</option>
+                  <option value="EUR">Euro (EUR)</option>
                 </select>
               </div>
             </CardContent>
@@ -222,7 +218,7 @@ export function SettingsPage() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Shield className="w-5 h-5 text-gold-400" />
-                الأمان
+                Security
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-6">
@@ -233,11 +229,11 @@ export function SettingsPage() {
                       <Shield className="w-5 h-5 text-blue-400" />
                     </div>
                     <div>
-                      <p className="font-medium text-text">المصادقة الثنائية (2FA)</p>
-                      <p className="text-sm text-text-muted">طبقة أمان إضافية لحسابك</p>
+                      <p className="font-medium text-text">Two-factor authentication (2FA)</p>
+                      <p className="text-sm text-text-muted">An additional layer of account security</p>
                     </div>
                   </div>
-                  <Button variant="secondary" size="sm" disabled>قريباً</Button>
+                  <Button variant="secondary" size="sm" disabled>Coming soon</Button>
                 </div>
               </div>
 
@@ -247,8 +243,8 @@ export function SettingsPage() {
                     <Shield className="w-5 h-5 text-green-400" />
                   </div>
                   <div>
-                    <p className="font-medium text-text">جلسة تلقائية آمنة</p>
-                    <p className="text-sm text-text-muted">يتم إنشاء مساحة خاصة بك تلقائياً دون الحاجة إلى إنشاء حساب أو تسجيل الدخول.</p>
+                    <p className="font-medium text-text">Secure private session</p>
+                    <p className="text-sm text-text-muted">A private workspace is created automatically. No account or sign-in is required.</p>
                   </div>
                 </div>
               </div>
@@ -262,7 +258,7 @@ export function SettingsPage() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Database className="w-5 h-5 text-gold-400" />
-                إدارة البيانات
+                إدارة Data
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-6">
@@ -273,12 +269,12 @@ export function SettingsPage() {
                       <Database className="w-5 h-5 text-green-400" />
                     </div>
                     <div>
-                      <p className="font-medium text-text">تصدير البيانات</p>
-                      <p className="text-sm text-text-muted">تحميل نسخة احتياطية من جميع بياناتك (JSON)</p>
+                      <p className="font-medium text-text">تصدير Data</p>
+                      <p className="text-sm text-text-muted">Download a backup of your transactions and goals (JSON)</p>
                     </div>
                   </div>
                   <Button variant="primary" onClick={handleExportData}>
-                    تصدير الآن
+                    Export Backup
                   </Button>
                 </div>
               </div>
@@ -290,24 +286,24 @@ export function SettingsPage() {
                       <Database className="w-5 h-5 text-red-400" />
                     </div>
                     <div>
-                      <p className="font-medium text-text">مسح جميع البيانات</p>
-                      <p className="text-sm text-text-muted">حذف دائم لجميع المعاملات والأهداف (لا يمكن التراجع)</p>
+                      <p className="font-medium text-text">مسح جميع Data</p>
+                      <p className="text-sm text-text-muted">Permanently delete all transactions and savings goals. This cannot be undone.</p>
                     </div>
                   </div>
-                  <Button variant="danger" size="sm" disabled>قريباً</Button>
+                  <Button variant="danger" size="sm" disabled>Coming soon</Button>
                 </div>
               </div>
 
               <div className="p-4 bg-surface/30 rounded-xl text-sm text-text-muted">
-                <p className="font-medium text-text mb-2">معلومات التخزين</p>
+                <p className="font-medium text-text mb-2">Storage Overview</p>
                 <div className="grid grid-cols-2 gap-4 text-center">
                   <div className="p-3 bg-surface rounded-xl">
                     <p className="text-2xl font-black text-gold-400">{useStore.getState().transactions.length}</p>
-                    <p className="text-xs">معاملة</p>
+                    <p className="text-xs">Transactions</p>
                   </div>
                   <div className="p-3 bg-surface rounded-xl">
                     <p className="text-2xl font-black text-green-400">{useStore.getState().goals.length}</p>
-                    <p className="text-xs">هدف</p>
+                    <p className="text-xs">Goals</p>
                   </div>
                 </div>
               </div>
