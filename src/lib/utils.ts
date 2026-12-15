@@ -82,12 +82,25 @@ export function getAllCategories(type: 'income' | 'expense'): readonly Category[
 }
 
 export function getErrorMessage(error: unknown, fallback = 'Something went wrong. Please try again.'): string {
+  if (typeof error === 'string' && error.trim()) return error
   if (error instanceof Error && error.message) return error.message
+
   if (error && typeof error === 'object') {
-    const value = error as { message?: unknown; details?: unknown; hint?: unknown; code?: unknown }
-    const parts = [value.message, value.details, value.hint, value.code]
-      .filter((part): part is string => typeof part === 'string' && part.trim().length > 0)
-    if (parts.length) return parts.join(' — ')
+    const value = error as Record<string, unknown>
+    const fields = ['message', 'details', 'hint', 'code', 'status', 'statusCode']
+    const parts = fields
+      .map((field) => value[field])
+      .filter((part): part is string | number => (typeof part === 'string' && part.trim().length > 0) || typeof part === 'number')
+      .map(String)
+    if (parts.length) return [...new Set(parts)].join(' — ')
+
+    try {
+      const serialized = JSON.stringify(error)
+      if (serialized && serialized !== '{}') return serialized
+    } catch {
+      // Fall through to the safe fallback for non-serializable errors.
+    }
   }
+
   return fallback
 }
