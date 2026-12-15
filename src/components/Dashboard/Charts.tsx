@@ -223,7 +223,7 @@ export function ChartsSection() {
                   <PieChart>
                     <Pie
                       data={Object.entries(incomeByCat).map(([category, value]) => ({
-                        name: category,
+                        name: CATEGORY_LABELS[category] || category,
                         value,
                         color: CATEGORY_COLORS[category] || COLORS.green,
                       }))}
