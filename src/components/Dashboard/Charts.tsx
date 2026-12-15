@@ -350,7 +350,7 @@ function getWeeklyData(transactions: any[]) {
   }
 
   transactions.forEach((tx) => {
-    const date = new Date(tx.date)
+    const date = new Date(`${tx.date}T00:00:00`)
     const weekStart = new Date(date)
     weekStart.setDate(date.getDate() - date.getDay())
     const key = weekStart.toISOString().split('T')[0]
