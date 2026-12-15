@@ -5,6 +5,7 @@ import { CATEGORIES, getCategoryById } from '../../lib/utils'
 import { Button } from '../ui/Button'
 import { Input } from '../ui/Input'
 import { cn } from '../../lib/utils'
+import { ArrowDownLeft, ArrowUpLeft, Tag } from 'lucide-react'
 
 interface TransactionFormProps {
   initialData?: {
@@ -96,7 +97,7 @@ export function TransactionForm({ initialData, onSubmit, onCancel }: Transaction
               )}
             >
               <span className={cn('text-3xl', t === 'income' ? 'text-green-400' : 'text-red-400')}>
-                {t === 'income' ? '💰' : '💸'}
+                {t === 'income' ? <ArrowDownLeft className="h-7 w-7" /> : <ArrowUpLeft className="h-7 w-7" />}
               </span>
               <span className={cn('font-semibold', type === t ? 'text-gold-400' : 'text-text')}>
                 {t === 'income' ? 'دخل' : 'مصروف'}
@@ -144,7 +145,7 @@ export function TransactionForm({ initialData, onSubmit, onCancel }: Transaction
                 color: categoryId === cat.id ? '#0a0a0f' : cat.color,
               }}
             >
-              <span className="text-lg">{getCategoryEmoji(cat.icon)}</span>
+              <span className="text-lg"><Tag className="h-4 w-4" /></span>
               <span>{cat.name}</span>
             </button>
           ))}
@@ -183,21 +184,3 @@ export function TransactionForm({ initialData, onSubmit, onCancel }: Transaction
   )
 }
 
-function getCategoryEmoji(icon: string): string {
-  const emojiMap: Record<string, string> = {
-    'utensils': '🍔',
-    'bus': '🚌',
-    'gamepad-2': '🎮',
-    'shopping-bag': '🛍️',
-    'file-text': '📄',
-    'heart-pulse': '🏥',
-    'graduation-cap': '📚',
-    'more-horizontal': '📦',
-    'briefcase': '💼',
-    'laptop': '💻',
-    'trending-up': '📈',
-    'gift': '🎁',
-    'plus-circle': '➕',
-  }
-  return emojiMap[icon] || '📌'
-}
