@@ -3,7 +3,7 @@
   "description": "تطبيق ذكي لإدارة الدخل والمصروفات ومتابعة الرصيد الشخصي.",
   "start_url": "/", "display": "standalone", "background_color": "#070b0a",
   "theme_color": "#0b1710", "orientation": "any", "scope": "/", "lang": "ar", "dir": "rtl",
-  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }],
+  "icons": [{ "src": "/icon.svg", "sizes": "192x192 512x512", "type": "image/svg+xml", "purpose": "any maskable" }],
   "categories": ["finance", "productivity"],
   "shortcuts": [
     { "name": "إضافة دخل", "short_name": "دخل", "url": "/transactions?action=add&type=income" },
