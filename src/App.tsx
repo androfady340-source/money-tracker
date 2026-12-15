@@ -18,7 +18,7 @@ function LoadingScreen() {
         <h1 className="text-3xl font-black text-gold-400 drop-shadow-[0_0_30px_rgba(245,197,66,0.4)] mb-2">
           MoneyFlow
         </h1>
-        <p className="text-text-muted">جاري تجهيز مساحتك المالية...</p>
+        <p className="text-text-muted">Preparing your private workspace...</p>
         <Loader2 className="w-8 h-8 mx-auto mt-4 text-gold-400 animate-spin" />
       </div>
     </div>
@@ -39,7 +39,7 @@ function App() {
       setSession(session)
       setUser({
         id: session.user.id,
-        full_name: session.user.user_metadata?.full_name || 'مساحة شخصية',
+        full_name: session.user.user_metadata?.full_name || 'Personal Workspace',
         avatar_url: session.user.user_metadata?.avatar_url,
         currency: 'EGP',
         created_at: session.user.created_at,
@@ -78,7 +78,7 @@ function App() {
       } catch (error) {
         console.error('Unable to initialize MoneyFlow session:', error)
         if (isMounted) {
-          setAuthError('تعذر تجهيز مساحتك المالية. تأكد من إعداد Supabase وتفعيل Anonymous Sign-Ins.')
+          setAuthError('Unable to initialize your workspace. Check your Supabase environment variables and enable Anonymous Sign-Ins.')
         }
       } finally {
         if (isMounted) setIsLoading(false)
@@ -100,7 +100,7 @@ function App() {
       <div className="min-h-screen bg-bg flex items-center justify-center p-6">
         <div className="max-w-md text-center relative z-10">
           <div className="mx-auto mb-5 grid h-12 w-12 place-items-center rounded-full border border-red-300/20 bg-red-400/10 text-red-300">!</div>
-          <h1 className="text-2xl font-bold text-text mb-3">تعذر تشغيل MoneyFlow</h1>
+          <h1 className="text-2xl font-bold text-text mb-3">MoneyFlow could not start</h1>
           <p className="text-text-muted leading-8">{authError}</p>
         </div>
       </div>
