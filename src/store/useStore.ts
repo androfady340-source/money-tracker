@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { supabase, type Transaction, type SavingsGoal, type UserProfile } from '../lib/supabase'
+import { parseLocalDate } from '../lib/utils'
 
 interface AppState {
   // User
@@ -250,7 +251,7 @@ export const useStore = create<AppState>()(
         const monthlyMap: Record<string, { income: number; expense: number }> = {}
 
         transactions.forEach((tx) => {
-          const date = new Date(tx.date)
+          const date = parseLocalDate(tx.date)
           const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`
           if (!monthlyMap[key]) {
             monthlyMap[key] = { income: 0, expense: 0 }
