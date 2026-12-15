@@ -12,7 +12,7 @@ export function SettingsPage() {
   const { user, session, setUser, transactions, goals } = useStore()
   const [saveError, setSaveError] = useState<string | null>(null)
   const [activeTab, setActiveTab] = useState<'profile' | 'preferences' | 'security' | 'data'>('profile')
-  const [currency, setCurrency] = useState(user?.currency || 'EGP')
+  const [currency, setCurrency] = useState(() => localStorage.getItem('moneyflow-currency') || user?.currency || 'EGP')
   const [accentTheme, setAccentTheme] = useState(() => localStorage.getItem('moneyflow-accent') || 'emerald')
   useEffect(() => {
     const palettes: Record<string, { main: string; light: string; dark: string; border: string }> = {
