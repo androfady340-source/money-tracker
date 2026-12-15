@@ -113,7 +113,7 @@ export function SettingsPage() {
 
         {/* Tabs */}
         <div className="mb-6 card-entrance stagger-1">
-          <div className="flex gap-1 bg-surface rounded-xl p-1 border border-border" role="tablist">
+          <div className="grid grid-cols-2 gap-1 bg-surface rounded-xl p-1 border border-border sm:flex" role="tablist">
             {tabs.map((tab) => {
               const Icon = tab.icon
               const isActive = activeTab === tab.id
@@ -142,7 +142,7 @@ export function SettingsPage() {
 
         {/* Tab Panels */}
         {/* Profile */}
-        <div role="tabpanel" id="profile-panel" aria-labelledby="profile-tab" className="card-entrance stagger-2">
+        <div role="tabpanel" id="profile-panel" aria-labelledby="profile-tab" className="card-entrance stagger-2" style={{ display: activeTab === 'profile' ? 'block' : 'none' }}>
           <Card className="glass" padding="lg">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
