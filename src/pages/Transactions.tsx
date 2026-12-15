@@ -70,7 +70,7 @@ export function TransactionsPage() {
       <button
         onClick={() => window.location.href = '/transactions?action=add'}
         className="fab fixed bottom-6 right-6 lg:hidden z-40"
-        aria-label="إضافة معاملة جديدة"
+        aria-label="Add Funds معاملة جديدة"
       >
         <Plus className="h-6 w-6"/>
       </button>
