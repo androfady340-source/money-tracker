@@ -5,6 +5,7 @@ import { useStore } from '../store/useStore'
 import { Navbar } from '../components/Layout/Navbar'
 import { TransactionList } from '../components/Transactions/TransactionList'
 import { Card } from '../components/ui/Card'
+import { ReceiptText, TrendingUp, TrendingDown, CalendarDays, Plus } from 'lucide-react'
 
 export function TransactionsPage() {
   const { fetchTransactions, transactions } = useStore()
@@ -32,19 +33,19 @@ export function TransactionsPage() {
           <StatCard
             label="إجمالي المعاملات"
             value={transactions.length}
-            icon="📝"
+            icon={<ReceiptText className="h-5 w-5"/>}
             color="gold"
           />
           <StatCard
             label="الدخل"
             value={transactions.filter(t => t.type === 'income').length}
-            icon="💰"
+            icon={<TrendingUp className="h-5 w-5"/>}
             color="green"
           />
           <StatCard
             label="المصروفات"
             value={transactions.filter(t => t.type === 'expense').length}
-            icon="💸"
+            icon={<TrendingDown className="h-5 w-5"/>}
             color="red"
           />
           <StatCard
@@ -54,7 +55,7 @@ export function TransactionsPage() {
               const now = new Date()
               return txDate.getMonth() === now.getMonth() && txDate.getFullYear() === now.getFullYear()
             }).length}
-            icon="📅"
+            icon={<CalendarDays className="h-5 w-5"/>}
             color="blue"
           />
         </div>
@@ -71,13 +72,13 @@ export function TransactionsPage() {
         className="fab fixed bottom-6 right-6 lg:hidden z-40"
         aria-label="إضافة معاملة جديدة"
       >
-        <span className="text-2xl">+</span>
+        <Plus className="h-6 w-6"/>
       </button>
     </div>
   )
 }
 
-function StatCard({ label, value, icon, color }: { label: string; value: number; icon: string; color: string }) {
+function StatCard({ label, value, icon, color }: { label: string; value: number; icon: React.ReactNode; color: string }) {
   const colors: Record<string, string> = {
     gold: 'text-gold-400 bg-gold-500/10 border-gold-500/20',
     green: 'text-green-400 bg-green-500/10 border-green-500/20',
@@ -92,7 +93,7 @@ function StatCard({ label, value, icon, color }: { label: string; value: number;
           <p className="text-xs text-text-muted font-medium">{label}</p>
           <p className="text-2xl font-black text-text mt-1">{value.toLocaleString('ar-EG')}</p>
         </div>
-        <div className="text-3xl">{icon}</div>
+        <div className="rounded-xl bg-white/5 p-3 text-green-300">{icon}</div>
       </div>
     </Card>
   )
