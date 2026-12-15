@@ -137,7 +137,7 @@ export function SettingsPage() {
                   <div>
                     <p className="text-xl font-semibold text-text">{user?.full_name || 'User'}</p>
                     <p className="text-text-muted text-sm">Private session — no sign-in required</p>
-                    <p className="text-xs text-text-dim mt-1">Workspace created {user ? new Date(user.created_at).toLocaleDateString('ar-EG') : 'Unknown'}</p>
+                    <p className="text-xs text-text-dim mt-1">Workspace created {user ? new Date(user.created_at).toLocaleDateString('en-US') : 'Unknown'}</p>
                   </div>
                 </div>
 
