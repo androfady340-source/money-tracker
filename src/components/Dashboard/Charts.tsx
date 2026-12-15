@@ -72,8 +72,8 @@ export function ChartsSection() {
       <Card className="card-entrance" padding="lg">
         <div className="text-center py-12">
           <ChartNoAxesCombined className="mx-auto mb-4 h-10 w-10 text-green-300"/>
-          <h3 className="text-xl font-semibold text-text mb-2">لا توجد بيانات بعد</h3>
-          <p className="text-text-muted">أضف أول معاملة لرؤية الرسوم البيانية</p>
+          <h3 className="text-xl font-semibold text-text mb-2">No data yet</h3>
+          <p className="text-text-muted">Add your first transaction to see your analytics</p>
         </div>
       </Card>
     )
@@ -85,7 +85,7 @@ export function ChartsSection() {
       <Card className="card-entrance" padding="lg">
         <CardHeader>
           <CardTitle className="flex items-center justify-between">
-            الاتجاه الشهري
+            Monthly Trend
             <DateRangeSelector value={dateRange} onChange={(value) => setDateRange(value as 'week' | 'month' | 'year' | 'all')} />
           </CardTitle>
         </CardHeader>
@@ -133,7 +133,7 @@ export function ChartsSection() {
                 />
                 <Legend
                   wrapperStyle={{ paddingTop: '20px' }}
-                  formatter={(value) => value === 'income' ? 'الدخل' : 'المصروفات'}
+                  formatter={(value) => value === 'income' ? 'Income' : 'Expenses'}
                 />
                 <Area
                   type="monotone"
@@ -165,7 +165,7 @@ export function ChartsSection() {
         {/* Expense Categories Pie */}
         <Card className="card-entrance stagger-1" padding="lg">
           <CardHeader>
-            <CardTitle>توزيع المصروفات</CardTitle>
+            <CardTitle>توزيع Expenses</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="h-[300px] flex items-center justify-center">
@@ -205,7 +205,7 @@ export function ChartsSection() {
                   </PieChart>
                 </ResponsiveContainer>
               ) : (
-                <div className="text-center text-text-muted">لا توجد مصروفات</div>
+                <div className="text-center text-text-muted">No expenses yet</div>
               )}
             </div>
           </CardContent>
@@ -214,7 +214,7 @@ export function ChartsSection() {
         {/* Income Categories Pie */}
         <Card className="card-entrance stagger-2" padding="lg">
           <CardHeader>
-            <CardTitle>مصادر الدخل</CardTitle>
+            <CardTitle>مصادر Income</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="h-[300px] flex items-center justify-center">
@@ -254,7 +254,7 @@ export function ChartsSection() {
                   </PieChart>
                 </ResponsiveContainer>
               ) : (
-                <div className="text-center text-text-muted">لا يوجد دخل</div>
+                <div className="text-center text-text-muted">No income yet</div>
               )}
             </div>
           </CardContent>
@@ -264,7 +264,7 @@ export function ChartsSection() {
       {/* Weekly Comparison Bar Chart */}
       <Card className="card-entrance stagger-3" padding="lg">
         <CardHeader>
-          <CardTitle>مقارنة أسبوعية</CardTitle>
+          <CardTitle>Weekly Comparison</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="h-[280px]">
@@ -328,10 +328,10 @@ function DateRangeSelector({ value, onChange }: { value: string; onChange: (valu
       onChange={(event) => onChange(event.target.value)}
       className="text-sm bg-surface border border-border rounded-lg px-3 py-1.5 text-text focus:outline-none focus:border-gold-500 cursor-pointer"
     >
-      <option value="week">هذا الأسبوع</option>
-      <option value="month">هذا الشهر</option>
-      <option value="year">هذا العام</option>
-      <option value="all">الكل</option>
+      <option value="week">This Week</option>
+      <option value="month">This Month</option>
+      <option value="year">This Year</option>
+      <option value="all">All Time</option>
     </select>
   )
 }
@@ -346,7 +346,7 @@ function getWeeklyData(transactions: any[]) {
     const weekStart = new Date(date)
     weekStart.setDate(date.getDate() - date.getDay())
     const key = weekStart.toISOString().split('T')[0]
-    weeks[key] = { income: 0, expense: 0, week: `أسبوع ${4 - i}` }
+    weeks[key] = { income: 0, expense: 0, week: `Week ${4 - i}` }
   }
 
   transactions.forEach((tx) => {
