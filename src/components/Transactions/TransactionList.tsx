@@ -1,7 +1,7 @@
 'use client'
 
 import { useStore } from '../../store/useStore'
-import { formatCurrency, formatRelativeTime, getCategoryById, CATEGORIES } from '../../lib/utils'
+import { formatCurrency, formatRelativeTime, getCategoryById, CATEGORIES, parseLocalDate } from '../../lib/utils'
 import { Trash2, Edit2, Tag, Plus } from 'lucide-react'
 import { Card } from '../ui/Card'
 import { Button } from '../ui/Button'
@@ -49,7 +49,7 @@ export function TransactionList() {
     if (selectedCategory && tx.category_id !== selectedCategory) return false
 
     if (dateRange !== 'all') {
-      const txDate = new Date(tx.date)
+      const txDate = parseLocalDate(tx.date)
       const now = new Date()
       if (dateRange === 'week') {
         const weekAgo = new Date(now)
