@@ -188,7 +188,7 @@ export function TransactionForm({ initialData, initialType, onSubmit, onCancel }
           Cancel
         </Button>
         <Button type="submit" variant={type === 'income' ? 'primary' : 'danger'} className="flex-1" loading={isSubmitting} disabled={isSubmitting}>
-          {initialData ? 'Save changes' : type === 'income' ? 'إضافة Income' : 'إضافة Expense'}
+          {initialData ? 'Save changes' : type === 'income' ? 'Add Funds Income' : 'Add Funds Expense'}
         </Button>
       </div>
     </form>
