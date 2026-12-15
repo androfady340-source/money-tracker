@@ -36,7 +36,8 @@ interface AppState {
 
   // UI State
   showMoneyAnimation: boolean
-  triggerMoneyAnimation: (type: 'income' | 'expense') => void
+  lastMoneyEvent: { type: 'income' | 'expense'; amount: number; id: number } | null
+  triggerMoneyAnimation: (type: 'income' | 'expense', amount: number) => void
   selectedCategory: string | null
   setSelectedCategory: (category: string | null) => void
   dateRange: 'week' | 'month' | 'year' | 'all'
@@ -87,7 +88,7 @@ export const useStore = create<AppState>()(
         if (error) throw error
         if (!data) throw new Error('The transaction was not returned by the database.')
         set((state) => ({ transactions: [data as Transaction, ...state.transactions] }))
-        triggerMoneyAnimation(tx.type)
+        triggerMoneyAnimation(tx.type, tx.amount)
       },
 
       deleteTransaction: async (id) => {
@@ -272,8 +273,9 @@ export const useStore = create<AppState>()(
 
       // UI State
       showMoneyAnimation: false,
-      triggerMoneyAnimation: (_type: 'income' | 'expense') => {
-        set({ showMoneyAnimation: true })
+      lastMoneyEvent: null,
+      triggerMoneyAnimation: (type: 'income' | 'expense', amount: number) => {
+        set({ showMoneyAnimation: true, lastMoneyEvent: { type, amount, id: Date.now() } })
         setTimeout(() => set({ showMoneyAnimation: false }), 2000)
       },
 
