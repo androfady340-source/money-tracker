@@ -23,7 +23,6 @@ export function Dashboard() {
     return () => window.removeEventListener('beforeinstallprompt', handler)
   }, [fetchTransactions, fetchGoals])
 
-  const latestTransaction = transactions[0]
   const currentMonth = new Date().getMonth()
   const currentYear = new Date().getFullYear()
   const monthTransactions = transactions.filter(tx => {
