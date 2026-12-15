@@ -68,7 +68,7 @@ export function TransactionsPage() {
 
       {/* Floating Action Button */}
       <button
-        onClick={() => window.dispatchEvent(new CustomEvent('open-add-transaction'))}
+        onClick={() => window.location.href = '/transactions?action=add'}
         className="fab fixed bottom-6 right-6 lg:hidden z-40"
         aria-label="إضافة معاملة جديدة"
       >
