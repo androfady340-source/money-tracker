@@ -1,4 +1,5 @@
-import { Fragment, type ReactNode } from 'react'
+import { Fragment, type ReactNode, useEffect } from 'react'
+import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
 import { cn } from '../../lib/utils'
 import { Button } from './Button'
@@ -14,40 +15,57 @@ interface ModalProps {
 }
 
 export function Modal({ isOpen, onClose, title, description, children, size = 'md', showCloseButton = true }: ModalProps) {
-  if (!isOpen) return null
+  useEffect(() => {
+    if (!isOpen) return
+
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', handleKeyDown)
+
+    return () => {
+      document.body.style.overflow = previousOverflow
+      window.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [isOpen, onClose])
+
+  if (!isOpen || typeof document === 'undefined') return null
 
   const sizes = {
     sm: 'max-w-md',
     md: 'max-w-lg',
     lg: 'max-w-2xl',
     xl: 'max-w-4xl',
-    full: 'max-w-[90vw]',
+    full: 'max-w-[min(90vw,1440px)]',
   }
 
-  return (
+  return createPortal(
     <Fragment>
       <div
-        className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 animate-in fade-in"
-        onClick={onClose}
+        className="fixed inset-0 z-[100] bg-black/75 backdrop-blur-md animate-in fade-in"
+        onMouseDown={onClose}
         aria-hidden="true"
       />
-      <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto p-3 sm:p-4 animate-in zoom-in-95 fade-in">
+      <div className="fixed inset-0 z-[101] flex items-start sm:items-center justify-center overflow-y-auto overscroll-contain p-3 sm:p-6">
         <div
           className={cn(
-            'w-full max-h-[90dvh] overflow-y-auto overscroll-contain bg-surface border border-border rounded-2xl shadow-elevated',
+            'relative my-auto flex w-full min-h-0 flex-col max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-3rem)] overflow-hidden rounded-2xl border border-border bg-surface shadow-[0_30px_100px_rgba(0,0,0,.7)] animate-in zoom-in-95 fade-in',
             sizes[size]
           )}
-          onClick={(e) => e.stopPropagation()}
+          onMouseDown={(event) => event.stopPropagation()}
           role="dialog"
           aria-modal="true"
           aria-labelledby={title ? 'modal-title' : undefined}
           aria-describedby={description ? 'modal-description' : undefined}
         >
           {(title || showCloseButton) && (
-            <div className="flex items-start justify-between p-6 border-b border-border">
-              <div>
+            <div className="sticky top-0 z-10 flex shrink-0 items-start justify-between gap-4 border-b border-border bg-surface/95 px-4 py-4 backdrop-blur-xl sm:px-6">
+              <div className="min-w-0">
                 {title && (
-                  <h2 id="modal-title" className="text-xl font-semibold text-text">
+                  <h2 id="modal-title" className="text-lg font-bold text-text sm:text-xl">
                     {title}
                   </h2>
                 )}
@@ -62,18 +80,21 @@ export function Modal({ isOpen, onClose, title, description, children, size = 'm
                   variant="ghost"
                   size="sm"
                   onClick={onClose}
-                  className="p-1 hover:bg-surface-hover"
+                  className="shrink-0 p-2 hover:bg-surface-hover"
                   aria-label="Close"
                 >
-                  <X className="w-5 h-5" />
+                  <X className="h-5 w-5" />
                 </Button>
               )}
             </div>
           )}
-          <div className="p-6">{children}</div>
+          <div className="min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-6">
+            {children}
+          </div>
         </div>
       </div>
-    </Fragment>
+    </Fragment>,
+    document.body
   )
 }
 
@@ -102,7 +123,7 @@ export function ConfirmDialog({
 }: ConfirmDialogProps) {
   return (
     <Modal isOpen={isOpen} onClose={onClose} title={title} size="sm">
-      <p className="text-text-muted mb-6">{message}</p>
+      <p className="mb-6 text-text-muted">{message}</p>
       <div className="flex justify-end gap-3">
         <Button variant="secondary" onClick={onClose} disabled={loading}>
           {cancelText}
