@@ -8,7 +8,7 @@ import { Button } from '../ui/Button'
 import { Modal, ConfirmDialog } from '../ui/Modal'
 import { GoalForm } from './GoalForm'
 import { Input } from '../ui/Input'
-import { cn } from '../../lib/utils'
+import { cn, getErrorMessage } from '../../lib/utils'
 import { useState } from 'react'
 
 const GOAL_ICON_MAP = { target: Target, house: House, car: CarFront, plane: Plane, laptop: Laptop, smartphone: Smartphone, graduation: GraduationCap, gem: Gem, umbrella: Umbrella, gamepad: Gamepad2, camera: Camera, watch: Watch }
@@ -194,7 +194,7 @@ export function GoalsSection() {
                       setAddingToGoalId(null)
                       setAddAmount('')
                     } catch (error) {
-                      window.alert(error instanceof Error ? error.message : 'Unable to add funds to this goal.')
+                      window.alert(getErrorMessage(error, 'Unable to add funds to this goal.'))
                     }
                   }
                 }}
@@ -216,7 +216,7 @@ export function GoalsSection() {
             await deleteGoal(deleteConfirmId!)
             setDeleteConfirmId(null)
           } catch (error) {
-            window.alert(error instanceof Error ? error.message : 'Unable to delete this goal.')
+            window.alert(getErrorMessage(error, 'Unable to delete this goal.'))
           }
         }}
         title="Delete Target"
