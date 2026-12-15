@@ -14,7 +14,7 @@ function LoadingScreen() {
       <div className="bg-glow" aria-hidden="true" />
       <div className="bg-grid fixed inset-0 pointer-events-none z-0" aria-hidden="true" />
       <div className="relative z-10 text-center">
-        <div className="text-5xl mb-4 animate-bounce">💰</div>
+        <div className="coin-mark mx-auto mb-5 h-12 w-12 rounded-full border-[4px] border-[#d8bd83] bg-[radial-gradient(circle_at_30%_25%,#fff0c7,#c69d55_58%,#60451e)] shadow-[0_0_35px_rgba(199,168,106,.3)]"/>
         <h1 className="text-3xl font-black text-gold-400 drop-shadow-[0_0_30px_rgba(245,197,66,0.4)] mb-2">
           MoneyFlow
         </h1>
@@ -99,7 +99,7 @@ function App() {
     return (
       <div className="min-h-screen bg-bg flex items-center justify-center p-6">
         <div className="max-w-md text-center relative z-10">
-          <div className="text-5xl mb-4">⚠️</div>
+          <div className="mx-auto mb-5 grid h-12 w-12 place-items-center rounded-full border border-red-300/20 bg-red-400/10 text-red-300">!</div>
           <h1 className="text-2xl font-bold text-text mb-3">تعذر تشغيل MoneyFlow</h1>
           <p className="text-text-muted leading-8">{authError}</p>
         </div>
