@@ -33,7 +33,7 @@ export function GoalsSection() {
         <div>
           <h2 className="text-2xl font-bold text-text">Savings Goals</h2>
           <p className="text-text-muted text-sm">
-            {goals.length} goals · {completedGoals} completed · {formatCurrency(totalCurrent)} من {formatCurrency(totalTarget)}
+            {goals.length} goals · {completedGoals} completed · {formatCurrency(totalCurrent)} of {formatCurrency(totalTarget)}
           </p>
         </div>
         <Button onClick={() => setShowForm(true)} className="gap-2">
@@ -107,7 +107,7 @@ export function GoalsSection() {
           <Target className="mx-auto mb-4 h-12 w-12 text-green-300"/>
           <h3 className="text-xl font-semibold text-text mb-2">No goals yet</h3>
           <p className="text-text-muted mb-6">Create your first savings goal to start tracking progress.</p>
-          <Button onClick={() => setShowForm(true)}>إنشاء New Goal</Button>
+          <Button onClick={() => setShowForm(true)}>Create Goal</Button>
         </Card>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -132,7 +132,7 @@ export function GoalsSection() {
             setEditingId(null)
             setShowForm(false)
           }}
-          title={editingId ? 'تعديل Target' : 'New Savings Goal'}
+          title={editingId ? 'Edit Goal' : 'New Savings Goal'}
           size="md"
         >
           <GoalForm
@@ -220,7 +220,7 @@ export function GoalsSection() {
           }
         }}
         title="Delete Target"
-        message="هل أنت متأكد من Delete هذا Target؟ سيتم فقد كل التقدم المحرز."
+        message="هل أنت متأكد of Delete هذا Target؟ سيتم فقد كل التقدم المحرز."
         confirmText="Delete"
         variant="danger"
       />
@@ -341,7 +341,7 @@ function GoalCard({
           disabled={isCompleted}
           className="flex-1 gap-1"
         >
-          {isCompleted ? 'مكتمل' : '+ Add Funds مبلغ'}
+          {isCompleted ? 'Completed' : 'Add Funds'}
         </Button>
         <Button variant="ghost" size="sm" onClick={onEdit} className="p-2">
           <Edit2 className="w-4 h-4" />
