@@ -31,14 +31,14 @@ export function GoalsSection() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-text">أهداف الادخار</h2>
+          <h2 className="text-2xl font-bold text-text">Savings Goals</h2>
           <p className="text-text-muted text-sm">
-            {goals.length} هدف · {completedGoals} مكتمل · {formatCurrency(totalCurrent)} من {formatCurrency(totalTarget)}
+            {goals.length} goals · {completedGoals} completed · {formatCurrency(totalCurrent)} من {formatCurrency(totalTarget)}
           </p>
         </div>
         <Button onClick={() => setShowForm(true)} className="gap-2">
           <Plus className="w-5 h-5" />
-          هدف جديد
+          New Goal
         </Button>
       </div>
 
@@ -47,7 +47,7 @@ export function GoalsSection() {
         <Card className="card-entrance glass-gold" padding="lg">
           <div className="flex items-center justify-between mb-6">
             <div>
-              <p className="text-text-muted text-sm">التقدم الكلي</p>
+              <p className="text-text-muted text-sm">Overall Progress</p>
               <p className="text-3xl font-black text-gold-400 drop-shadow-[0_0_20px_rgba(245,197,66,0.4)]">
                 {overallProgress.toFixed(1)}%
               </p>
@@ -87,15 +87,15 @@ export function GoalsSection() {
           <div className="grid grid-cols-3 gap-4 text-center">
             <div className="p-3 bg-surface/50 rounded-xl">
               <p className="text-2xl font-black text-green-400">{formatCurrency(totalCurrent)}</p>
-              <p className="text-xs text-text-muted">المدخر</p>
+              <p className="text-xs text-text-muted">Saved</p>
             </div>
             <div className="p-3 bg-surface/50 rounded-xl">
               <p className="text-2xl font-black text-gold-400">{formatCurrency(totalTarget)}</p>
-              <p className="text-xs text-text-muted">الهدف</p>
+              <p className="text-xs text-text-muted">Target</p>
             </div>
             <div className="p-3 bg-surface/50 rounded-xl">
               <p className="text-2xl font-black text-text">{formatCurrency(totalTarget - totalCurrent)}</p>
-              <p className="text-xs text-text-muted">المتبقي</p>
+              <p className="text-xs text-text-muted">Remaining</p>
             </div>
           </div>
         </Card>
@@ -105,9 +105,9 @@ export function GoalsSection() {
       {goals.length === 0 ? (
         <Card className="text-center py-16 card-entrance">
           <Target className="mx-auto mb-4 h-12 w-12 text-green-300"/>
-          <h3 className="text-xl font-semibold text-text mb-2">لا توجد أهداف بعد</h3>
-          <p className="text-text-muted mb-6">ابدأ بتحديد هدف ادخار لأول مرة</p>
-          <Button onClick={() => setShowForm(true)}>إنشاء هدف جديد</Button>
+          <h3 className="text-xl font-semibold text-text mb-2">No goals yet</h3>
+          <p className="text-text-muted mb-6">Create your first savings goal to start tracking progress.</p>
+          <Button onClick={() => setShowForm(true)}>إنشاء New Goal</Button>
         </Card>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -132,17 +132,14 @@ export function GoalsSection() {
             setEditingId(null)
             setShowForm(false)
           }}
-          title={editingId ? 'تعديل الهدف' : 'هدف ادخار جديد'}
+          title={editingId ? 'تعديل Target' : 'New Savings Goal'}
           size="md"
         >
           <GoalForm
             initialData={editingId ? goals.find(g => g.id === editingId) : undefined}
-            onSubmit={(data) => {
-              if (editingId) {
-                updateGoal(editingId, data)
-              } else {
-                addGoal(data)
-              }
+            onSubmit={async (data) => {
+              if (editingId) await updateGoal(editingId, data)
+              else await addGoal(data)
               setEditingId(null)
               setShowForm(false)
             }}
@@ -162,12 +159,12 @@ export function GoalsSection() {
             setAddingToGoalId(null)
             setAddAmount('')
           }}
-          title="إضافة مبلغ للهدف"
+          title="Add to Goal"
           size="sm"
         >
           <div className="space-y-4">
             <div className="text-center">
-              <p className="text-text-muted">كم تريد إضافة؟</p>
+              <p className="text-text-muted">How much would you like to add?</p>
               <Input
                 type="number"
                 step="0.01"
@@ -185,21 +182,25 @@ export function GoalsSection() {
                 setAddingToGoalId(null)
                 setAddAmount('')
               }} className="flex-1">
-                إلغاء
+                Cancel
               </Button>
               <Button
                 variant="primary"
-                onClick={() => {
-                  const amount = parseFloat(addAmount)
-                  if (amount > 0) {
-                    addToGoal(addingToGoalId!, amount)
-                    setAddingToGoalId(null)
-                    setAddAmount('')
+                onClick={async () => {
+                  const amount = Number(addAmount)
+                  if (Number.isFinite(amount) && amount > 0 && addingToGoalId) {
+                    try {
+                      await addToGoal(addingToGoalId, amount)
+                      setAddingToGoalId(null)
+                      setAddAmount('')
+                    } catch (error) {
+                      window.alert(error instanceof Error ? error.message : 'Unable to add funds to this goal.')
+                    }
                   }
                 }}
                 className="flex-1"
               >
-                إضافة
+                Add Funds
               </Button>
             </div>
           </div>
@@ -210,13 +211,17 @@ export function GoalsSection() {
       <ConfirmDialog
         isOpen={!!deleteConfirmId}
         onClose={() => setDeleteConfirmId(null)}
-        onConfirm={() => {
-          deleteGoal(deleteConfirmId!)
-          setDeleteConfirmId(null)
+        onConfirm={async () => {
+          try {
+            await deleteGoal(deleteConfirmId!)
+            setDeleteConfirmId(null)
+          } catch (error) {
+            window.alert(error instanceof Error ? error.message : 'Unable to delete this goal.')
+          }
         }}
-        title="حذف الهدف"
-        message="هل أنت متأكد من حذف هذا الهدف؟ سيتم فقد كل التقدم المحرز."
-        confirmText="حذف"
+        title="Delete Target"
+        message="هل أنت متأكد من Delete هذا Target؟ سيتم فقد كل التقدم المحرز."
+        confirmText="Delete"
         variant="danger"
       />
     </div>
@@ -263,14 +268,14 @@ function GoalCard({
             <div>
               <h3 className="font-semibold text-text">{goal.name}</h3>
               <p className="text-xs text-text-muted">
-                {goal.target_date ? `هدف: ${new Date(goal.target_date).toLocaleDateString('ar-EG')}` : 'بدون تاريخ محدد'}
+                {goal.target_date ? `Target: ${new Date(goal.target_date).toLocaleDateString('en-US')}` : 'No target date'}
               </p>
             </div>
           </div>
           {isCompleted && (
             <div className="flex items-center gap-1 text-green-400">
               <CheckCircle className="w-5 h-5" />
-              <span className="text-sm font-semibold">مكتمل!</span>
+              <span className="text-sm font-semibold">Completed</span>
             </div>
           )}
         </div>
@@ -319,11 +324,11 @@ function GoalCard({
       {/* Amount Details */}
       <div className="grid grid-cols-2 gap-3 mb-4">
         <div className="p-3 bg-surface/50 rounded-xl text-center">
-          <p className="text-xs text-text-muted">المدخر</p>
+          <p className="text-xs text-text-muted">Saved</p>
           <p className="text-lg font-black text-green-400">{formatCurrency(goal.current_amount)}</p>
         </div>
         <div className="p-3 bg-surface/50 rounded-xl text-center">
-          <p className="text-xs text-text-muted">المتبقي</p>
+          <p className="text-xs text-text-muted">Remaining</p>
           <p className="text-lg font-black text-text">{formatCurrency(remaining)}</p>
         </div>
       </div>
@@ -336,7 +341,7 @@ function GoalCard({
           disabled={isCompleted}
           className="flex-1 gap-1"
         >
-          {isCompleted ? 'مكتمل' : '+ إضافة مبلغ'}
+          {isCompleted ? 'مكتمل' : '+ Add Funds مبلغ'}
         </Button>
         <Button variant="ghost" size="sm" onClick={onEdit} className="p-2">
           <Edit2 className="w-4 h-4" />
