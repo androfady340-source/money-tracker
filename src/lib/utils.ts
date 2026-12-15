@@ -6,7 +6,7 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 export function formatCurrency(amount: number, currency = 'EGP'): string {
-  return new Intl.NumberFormat('ar-EG', {
+  return new Intl.NumberFormat('en-US', {
     style: 'currency',
     currency,
     minimumFractionDigits: 0,
@@ -15,11 +15,11 @@ export function formatCurrency(amount: number, currency = 'EGP'): string {
 }
 
 export function formatNumber(num: number): string {
-  return new Intl.NumberFormat('ar-EG').format(num)
+  return new Intl.NumberFormat('en-US').format(num)
 }
 
 export function formatDate(date: string | Date): string {
-  return new Intl.DateTimeFormat('ar-EG', {
+  return new Intl.DateTimeFormat('en-US', {
     year: 'numeric',
     month: 'long',
     day: 'numeric',
@@ -34,10 +34,10 @@ export function formatRelativeTime(date: string | Date): string {
   const diffHours = Math.floor(diffMs / 3600000)
   const diffDays = Math.floor(diffMs / 86400000)
 
-  if (diffMins < 1) return 'الآن'
-  if (diffMins < 60) return `منذ ${diffMins} دقيقة`
-  if (diffHours < 24) return `منذ ${diffHours} ساعة`
-  if (diffDays < 7) return `منذ ${diffDays} يوم`
+  if (diffMins < 1) return 'Just now'
+  if (diffMins < 60) return `${diffMins} min ago`
+  if (diffHours < 24) return `${diffHours} hr ago`
+  if (diffDays < 7) return `${diffDays} days ago`
   return formatDate(date)
 }
 
@@ -47,21 +47,21 @@ export function generateId(): string {
 
 export const CATEGORIES = {
   income: [
-    { id: 'salary', name: 'راتب', icon: 'briefcase', color: '#22c55e' },
-    { id: 'freelance', name: 'فري لانسر', icon: 'laptop', color: '#3b82f6' },
-    { id: 'investment', name: 'استثمارات', icon: 'trending-up', color: '#8b5cf6' },
-    { id: 'gift', name: 'هدية', icon: 'gift', color: '#ec4899' },
-    { id: 'other-income', name: 'أخرى', icon: 'plus-circle', color: '#64748b' },
+    { id: 'salary', name: 'Salary', icon: 'briefcase', color: '#22c55e' },
+    { id: 'freelance', name: 'Freelance', icon: 'laptop', color: '#3b82f6' },
+    { id: 'investment', name: 'Investments', icon: 'trending-up', color: '#8b5cf6' },
+    { id: 'gift', name: 'Gift', icon: 'gift', color: '#ec4899' },
+    { id: 'other-income', name: 'Other income', icon: 'plus-circle', color: '#64748b' },
   ],
   expense: [
-    { id: 'food', name: 'أكل', icon: 'utensils', color: '#ef4444' },
-    { id: 'transport', name: 'مواصلات', icon: 'bus', color: '#f97316' },
-    { id: 'entertainment', name: 'ترفيه', icon: 'gamepad-2', color: '#eab308' },
-    { id: 'shopping', name: 'تسوق', icon: 'shopping-bag', color: '#ec4899' },
-    { id: 'bills', name: 'فواتير', icon: 'file-text', color: '#6366f1' },
-    { id: 'health', name: 'صحة', icon: 'heart-pulse', color: '#ef4444' },
-    { id: 'education', name: 'تعليم', icon: 'graduation-cap', color: '#3b82f6' },
-    { id: 'other-expense', name: 'أخرى', icon: 'more-horizontal', color: '#64748b' },
+    { id: 'food', name: 'Food', icon: 'utensils', color: '#ef4444' },
+    { id: 'transport', name: 'Transport', icon: 'bus', color: '#f97316' },
+    { id: 'entertainment', name: 'Entertainment', icon: 'gamepad-2', color: '#eab308' },
+    { id: 'shopping', name: 'Shopping', icon: 'shopping-bag', color: '#ec4899' },
+    { id: 'bills', name: 'Bills', icon: 'file-text', color: '#6366f1' },
+    { id: 'health', name: 'Health', icon: 'heart-pulse', color: '#ef4444' },
+    { id: 'education', name: 'Education', icon: 'graduation-cap', color: '#3b82f6' },
+    { id: 'other-expense', name: 'Other expense', icon: 'more-horizontal', color: '#64748b' },
   ],
 } as const
 
