@@ -6,9 +6,10 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 export function formatCurrency(amount: number, currency = 'EGP'): string {
+  const preferredCurrency = typeof window !== 'undefined' ? localStorage.getItem('moneyflow-currency') || currency : currency
   return new Intl.NumberFormat('en-US', {
     style: 'currency',
-    currency,
+    currency: preferredCurrency,
     minimumFractionDigits: 0,
     maximumFractionDigits: 2,
   }).format(amount)
@@ -18,17 +19,22 @@ export function formatNumber(num: number): string {
   return new Intl.NumberFormat('en-US').format(num)
 }
 
+export function parseLocalDate(date: string | Date): Date {
+  if (date instanceof Date) return date
+  return /^\\d{4}-\\d{2}-\\d{2}$/.test(date) ? new Date(`${date}T00:00:00`) : new Date(date)
+}
+
 export function formatDate(date: string | Date): string {
   return new Intl.DateTimeFormat('en-US', {
     year: 'numeric',
     month: 'long',
     day: 'numeric',
-  }).format(new Date(date))
+  }).format(parseLocalDate(date))
 }
 
 export function formatRelativeTime(date: string | Date): string {
   const now = new Date()
-  const then = new Date(date)
+  const then = parseLocalDate(date)
   const diffMs = now.getTime() - then.getTime()
   const diffMins = Math.floor(diffMs / 60000)
   const diffHours = Math.floor(diffMs / 3600000)
