@@ -44,8 +44,13 @@ function App() {
         currency: 'EGP',
         created_at: session.user.created_at,
       })
-      void fetchTransactions()
-      void fetchGoals()
+      // Defer data requests until after the auth callback releases Supabase's auth lock.
+      window.setTimeout(() => {
+        if (isMounted) {
+          void fetchTransactions()
+          void fetchGoals()
+        }
+      }, 0)
     }
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
