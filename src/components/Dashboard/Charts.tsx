@@ -68,7 +68,7 @@ export function ChartsSection() {
     return (
       <Card className="card-entrance" padding="lg">
         <div className="text-center py-12">
-          <div className="text-6xl mb-4">📊</div>
+          <ChartNoAxesCombined className="mx-auto mb-4 h-10 w-10 text-green-300"/>
           <h3 className="text-xl font-semibold text-text mb-2">لا توجد بيانات بعد</h3>
           <p className="text-text-muted">أضف أول معاملة لرؤية الرسوم البيانية</p>
         </div>
