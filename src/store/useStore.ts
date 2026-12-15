@@ -58,8 +58,9 @@ export const useStore = create<AppState>()(
       transactions: [],
       isLoadingTransactions: false,
       fetchTransactions: async () => {
-        const { session } = get()
-        if (!session?.user) throw new Error('Your private session is not ready. Refresh the page and try again.')
+        const { data: { session }, error: sessionError } = await supabase.auth.getSession()
+        if (sessionError) throw sessionError
+        if (!session?.user) throw new Error('Your private workspace session has expired. Refresh the page to reconnect.')
 
         set({ isLoadingTransactions: true })
         try {
@@ -77,8 +78,10 @@ export const useStore = create<AppState>()(
       },
 
       addTransaction: async (tx) => {
-        const { session, triggerMoneyAnimation } = get()
-        if (!session?.user) throw new Error('Your private session is not ready. Refresh the page and try again.')
+        const { triggerMoneyAnimation } = get()
+        const { data: { session }, error: sessionError } = await supabase.auth.getSession()
+        if (sessionError) throw sessionError
+        if (!session?.user) throw new Error('Your private workspace session has expired. Refresh the page to reconnect.')
 
         const { data, error } = await supabase
           .from('transactions')
@@ -93,8 +96,9 @@ export const useStore = create<AppState>()(
       },
 
       deleteTransaction: async (id) => {
-        const { session } = get()
-        if (!session?.user) throw new Error('Your private session is not ready. Refresh the page and try again.')
+        const { data: { session }, error: sessionError } = await supabase.auth.getSession()
+        if (sessionError) throw sessionError
+        if (!session?.user) throw new Error('Your private workspace session has expired. Refresh the page to reconnect.')
 
         const { error } = await supabase
           .from('transactions')
@@ -107,8 +111,9 @@ export const useStore = create<AppState>()(
       },
 
       updateTransaction: async (id, updates) => {
-        const { session } = get()
-        if (!session?.user) throw new Error('Your private session is not ready. Refresh the page and try again.')
+        const { data: { session }, error: sessionError } = await supabase.auth.getSession()
+        if (sessionError) throw sessionError
+        if (!session?.user) throw new Error('Your private workspace session has expired. Refresh the page to reconnect.')
 
         const { data, error } = await supabase
           .from('transactions')
@@ -127,8 +132,9 @@ export const useStore = create<AppState>()(
       goals: [],
       isLoadingGoals: false,
       fetchGoals: async () => {
-        const { session } = get()
-        if (!session?.user) throw new Error('Your private session is not ready. Refresh the page and try again.')
+        const { data: { session }, error: sessionError } = await supabase.auth.getSession()
+        if (sessionError) throw sessionError
+        if (!session?.user) throw new Error('Your private workspace session has expired. Refresh the page to reconnect.')
 
         set({ isLoadingGoals: true })
         try {
@@ -146,8 +152,9 @@ export const useStore = create<AppState>()(
       },
 
       addGoal: async (goal) => {
-        const { session } = get()
-        if (!session?.user) throw new Error('Your private session is not ready. Refresh the page and try again.')
+        const { data: { session }, error: sessionError } = await supabase.auth.getSession()
+        if (sessionError) throw sessionError
+        if (!session?.user) throw new Error('Your private workspace session has expired. Refresh the page to reconnect.')
 
         const { data, error } = await supabase
           .from('savings_goals')
@@ -161,8 +168,9 @@ export const useStore = create<AppState>()(
       },
 
       updateGoal: async (id, updates) => {
-        const { session } = get()
-        if (!session?.user) throw new Error('Your private session is not ready. Refresh the page and try again.')
+        const { data: { session }, error: sessionError } = await supabase.auth.getSession()
+        if (sessionError) throw sessionError
+        if (!session?.user) throw new Error('Your private workspace session has expired. Refresh the page to reconnect.')
 
         const { data, error } = await supabase
           .from('savings_goals')
@@ -178,8 +186,9 @@ export const useStore = create<AppState>()(
       },
 
       deleteGoal: async (id) => {
-        const { session } = get()
-        if (!session?.user) throw new Error('Your private session is not ready. Refresh the page and try again.')
+        const { data: { session }, error: sessionError } = await supabase.auth.getSession()
+        if (sessionError) throw sessionError
+        if (!session?.user) throw new Error('Your private workspace session has expired. Refresh the page to reconnect.')
 
         const { error } = await supabase
           .from('savings_goals')
