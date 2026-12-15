@@ -28,7 +28,7 @@ interface TransactionFormProps {
     category_color: string
     note?: string
     date: string
-  }) => void
+  }) => Promise<void> | void
   onCancel: () => void
 }
 
@@ -39,6 +39,8 @@ export function TransactionForm({ initialData, initialType, onSubmit, onCancel }
   const [note, setNote] = useState(initialData?.note || '')
   const [date, setDate] = useState(initialData?.date || new Date().toISOString().split('T')[0])
   const [errors, setErrors] = useState<Record<string, string>>({})
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [submitError, setSubmitError] = useState<string | null>(null)
 
   // Reset category when type changes
   useEffect(() => {
@@ -46,27 +48,30 @@ export function TransactionForm({ initialData, initialType, onSubmit, onCancel }
     if (categories.length > 0 && !categories.find(c => c.id === categoryId)) {
       setCategoryId(categories[0].id)
     }
-  }, [type])
+  }, [type, categoryId])
 
   const categories = CATEGORIES[type]
 
   const validate = () => {
     const newErrors: Record<string, string> = {}
-    if (!amount || parseFloat(amount) <= 0) {
-      newErrors.amount = 'أدخل مبلغ صحيح'
+    if (!amount || !Number.isFinite(Number(amount)) || Number(amount) <= 0) {
+      newErrors.amount = 'Enter a valid amount greater than zero.'
     }
     if (!categoryId) {
-      newErrors.category = 'اختر فئة'
+      newErrors.category = 'Choose a category.'
     }
     setErrors(newErrors)
     return Object.keys(newErrors).length === 0
   }
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (validate()) {
+    if (!validate() || isSubmitting) return
+    setIsSubmitting(true)
+    setSubmitError(null)
+    try {
       const category = getCategoryById(categoryId, type)
-      onSubmit({
+      await onSubmit({
         type,
         amount: parseFloat(amount),
         category_id: categoryId,
@@ -76,14 +81,18 @@ export function TransactionForm({ initialData, initialType, onSubmit, onCancel }
         note: note.trim() || undefined,
         date,
       })
+    } catch (error) {
+      setSubmitError(error instanceof Error ? error.message : 'Unable to save this transaction. Please try again.')
+    } finally {
+      setIsSubmitting(false)
     }
   }
 
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
-      {/* Type Selector */}
+      {/* Transaction type */}
       <div>
-        <label className="block text-sm font-medium text-text-muted mb-3">نوع المعاملة</label>
+        <label className="block text-sm font-medium text-text-muted mb-3">Transaction type</label>
         <div className="flex gap-3">
           {(['income', 'expense'] as const).map((t) => (
             <button
@@ -101,19 +110,19 @@ export function TransactionForm({ initialData, initialType, onSubmit, onCancel }
                 {t === 'income' ? <ArrowDownLeft className="h-7 w-7" /> : <ArrowUpLeft className="h-7 w-7" />}
               </span>
               <span className={cn('font-semibold', type === t ? 'text-gold-400' : 'text-text')}>
-                {t === 'income' ? 'دخل' : 'مصروف'}
+                {t === 'income' ? 'Income' : 'Expense'}
               </span>
               <span className={cn('text-xs', type === t ? 'text-gold-400' : 'text-text-dim')}>
-                {t === 'income' ? '+' : '−'} مبلغ
+                {t === 'income' ? '+' : '−'} amount
               </span>
             </button>
           ))}
         </div>
       </div>
 
-      {/* Amount Input */}
+      {/* Amount */}
       <Input
-        label="المبلغ"
+        label="Amount"
         type="number"
         step="0.01"
         min="0.01"
@@ -125,9 +134,9 @@ export function TransactionForm({ initialData, initialType, onSubmit, onCancel }
         inputMode="decimal"
       />
 
-      {/* Category Selector */}
+      {/* Category */}
       <div>
-        <label className="block text-sm font-medium text-text-muted mb-3">الفئة</label>
+        <label className="block text-sm font-medium text-text-muted mb-3">Category</label>
         <div className="flex flex-wrap gap-2">
           {categories.map((cat) => (
             <button
@@ -154,31 +163,32 @@ export function TransactionForm({ initialData, initialType, onSubmit, onCancel }
         {errors.category && <p className="mt-1.5 text-sm text-red-400">{errors.category}</p>}
       </div>
 
-      {/* Note Input */}
+      {/* Note */}
       <Input
-        label="ملاحظة (اختياري)"
-        placeholder="مثال: غداء مع الأصدقاء، فاتورة كهرباء..."
+        label="Note (optional)"
+        placeholder="e.g. Monthly salary, groceries, rent..."
         value={note}
         onChange={(e) => setNote(e.target.value)}
         maxLength={200}
       />
 
-      {/* Date Input */}
+      {/* Date */}
       <Input
-        label="التاريخ"
+        label="Date"
         type="date"
         value={date}
         onChange={(e) => setDate(e.target.value)}
         max={new Date().toISOString().split('T')[0]}
       />
 
-      {/* Submit Buttons */}
-      <div className="flex gap-3 pt-4 border-t border-border">
-        <Button type="button" variant="secondary" onClick={onCancel} className="flex-1">
-          إلغاء
+      {/* Actions */}
+      {submitError && <p role="alert" className="rounded-xl border border-red-400/20 bg-red-400/10 px-4 py-3 text-sm text-red-300">{submitError}</p>}
+      <div className="flex flex-col-reverse gap-3 border-t border-border pt-4 sm:flex-row">
+        <Button type="button" variant="secondary" onClick={onCancel} className="flex-1" disabled={isSubmitting}>
+          Cancel
         </Button>
-        <Button type="submit" variant={type === 'income' ? 'primary' : 'danger'} className="flex-1">
-          {initialData ? 'حفظ التغييرات' : type === 'income' ? 'إضافة دخل' : 'إضافة مصروف'}
+        <Button type="submit" variant={type === 'income' ? 'primary' : 'danger'} className="flex-1" loading={isSubmitting} disabled={isSubmitting}>
+          {initialData ? 'Save changes' : type === 'income' ? 'إضافة Income' : 'إضافة Expense'}
         </Button>
       </div>
     </form>
