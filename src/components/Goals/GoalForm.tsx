@@ -4,8 +4,10 @@ import { useState } from 'react'
 import { Button } from '../ui/Button'
 import { Input } from '../ui/Input'
 import { cn } from '../../lib/utils'
+import { Target, House, CarFront, Plane, Laptop, Smartphone, GraduationCap, Gem, Umbrella, Gamepad2, Camera, Watch } from 'lucide-react'
 
-const GOAL_ICONS = ['🎯', '🏠', '🚗', '✈️', '💻', '📱', '🎓', '💍', '🏖️', '🎮', '📷', '⌚']
+const GOAL_ICONS = ['target', 'house', 'car', 'plane', 'laptop', 'smartphone', 'graduation', 'gem', 'umbrella', 'gamepad', 'camera', 'watch']
+const GOAL_ICON_COMPONENTS = [Target, House, CarFront, Plane, Laptop, Smartphone, GraduationCap, Gem, Umbrella, Gamepad2, Camera, Watch]
 const GOAL_COLORS = [
   '#f5c542', '#22c55e', '#3b82f6', '#8b5cf6', '#ec4899', '#f97316',
   '#06b6d4', '#84cc16', '#f43f5e', '#6366f1', '#14b8a6', '#a855f7',
@@ -35,7 +37,7 @@ export function GoalForm({ initialData, onSubmit, onCancel }: GoalFormProps) {
   const [name, setName] = useState(initialData?.name || '')
   const [targetAmount, setTargetAmount] = useState(initialData?.target_amount?.toString() || '')
   const [currentAmount, setCurrentAmount] = useState(initialData?.current_amount?.toString() || '0')
-  const [icon, setIcon] = useState(initialData?.icon || GOAL_ICONS[0])
+  const [icon, setIcon] = useState(GOAL_ICONS.includes(initialData?.icon || '') ? initialData!.icon : GOAL_ICONS[0])
   const [color, setColor] = useState(initialData?.color || GOAL_COLORS[0])
   const [targetDate, setTargetDate] = useState(initialData?.target_date || '')
   const [errors, setErrors] = useState<Record<string, string>>({})
@@ -83,7 +85,7 @@ export function GoalForm({ initialData, onSubmit, onCancel }: GoalFormProps) {
       <div>
         <label className="block text-sm font-medium text-text-muted mb-3">أيقونة الهدف</label>
         <div className="grid grid-cols-6 gap-2" role="radiogroup" aria-label="اختر أيقونة">
-          {GOAL_ICONS.map((ic) => (
+          {GOAL_ICONS.map((ic, index) => (
             <button
               key={ic}
               type="button"
@@ -97,7 +99,7 @@ export function GoalForm({ initialData, onSubmit, onCancel }: GoalFormProps) {
                   : 'border-border hover:border-border-light bg-surface'
               )}
             >
-              {ic}
+              {(() => { const Icon = GOAL_ICON_COMPONENTS[index]; return <Icon className="h-5 w-5"/> })()}
             </button>
           ))}
         </div>
