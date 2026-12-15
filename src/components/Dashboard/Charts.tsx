@@ -21,24 +21,24 @@ import { Card, CardContent, CardHeader, CardTitle } from '../ui/Card'
 import { formatCurrency } from '../../lib/utils'
 
 const COLORS = {
-  income: '#22c55e',
-  expense: '#ef4444',
-  gold: '#f5c542',
-  green: '#22c55e',
-  red: '#ef4444',
+  income: '#35d6a0',
+  expense: '#e87979',
+  gold: '#c7a86a',
+  green: '#35d6a0',
+  red: '#e87979',
   blue: '#3b82f6',
   purple: '#8b5cf6',
   orange: '#f97316',
   pink: '#ec4899',
-  border: '#2a2d35',
-  textDim: '#64748b',
-  textMuted: '#94a3b8',
-  surface: '#181a1f',
-  text: '#f1f5f9',
-  bg: '#0a0a0f',
+  border: '#20352b',
+  textDim: '#61756a',
+  textMuted: '#91a69a',
+  surface: '#101916',
+  text: '#edf5f0',
+  bg: '#070b0a',
 }
 
-const CATEGORY_COLORS: Record<string, string> = {
+const CATEGORY_LABELS: Record<string, string> = { food: 'طعام', transport: 'مواصلات', entertainment: 'ترفيه', shopping: 'تسوق', bills: 'فواتير', health: 'صحة', education: 'تعليم', 'other-expense': 'مصروفات أخرى', salary: 'راتب', freelance: 'عمل حر', investment: 'استثمارات', gift: 'هدية', 'other-income': 'دخل آخر' }\n\nconst CATEGORY_COLORS: Record<string, string> = {
   food: '#ef4444',
   transport: '#f97316',
   entertainment: '#eab308',
@@ -60,7 +60,7 @@ const currencyFormatter = (value: any) => {
 }
 
 export function ChartsSection() {
-  const { getMonthlyData, getExpensesByCategory, getIncomeByCategory, transactions, dateRange } = useStore()
+  const { getMonthlyData, getExpensesByCategory, getIncomeByCategory, transactions, dateRange, setDateRange } = useStore()
   const monthlyData = getMonthlyData()
   const expensesByCat = getExpensesByCategory()
   const incomeByCat = getIncomeByCategory()
@@ -84,7 +84,7 @@ export function ChartsSection() {
         <CardHeader>
           <CardTitle className="flex items-center justify-between">
             الاتجاه الشهري
-            <DateRangeSelector value={dateRange} onChange={(e) => e.target.value} />
+            <DateRangeSelector value={dateRange} onChange={(value) => setDateRange(value as 'week' | 'month' | 'year' | 'all')} />
           </CardTitle>
         </CardHeader>
         <CardContent>
@@ -172,7 +172,7 @@ export function ChartsSection() {
                   <PieChart>
                     <Pie
                       data={Object.entries(expensesByCat).map(([category, value]) => ({
-                        name: category,
+                        name: CATEGORY_LABELS[category] || category,
                         value,
                         color: CATEGORY_COLORS[category] || COLORS.gold,
                       }))}
@@ -319,11 +319,11 @@ export function ChartsSection() {
   )
 }
 
-function DateRangeSelector({ value, onChange }: { value: string; onChange: (e: React.ChangeEvent<HTMLSelectElement>) => void }) {
+function DateRangeSelector({ value, onChange }: { value: string; onChange: (value: string) => void }) {
   return (
     <select
       value={value}
-      onChange={onChange}
+      onChange={(event) => onChange(event.target.value)}
       className="text-sm bg-surface border border-border rounded-lg px-3 py-1.5 text-text focus:outline-none focus:border-gold-500 cursor-pointer"
     >
       <option value="week">هذا الأسبوع</option>
