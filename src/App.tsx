@@ -31,6 +31,23 @@ function App() {
   const [authError, setAuthError] = useState<string | null>(null)
 
   useEffect(() => {
+    const savedAccent = localStorage.getItem('moneyflow-accent') || 'emerald'
+    const palettes: Record<string, { main: string; light: string; dark: string; border: string }> = {
+      emerald: { main: '#20d69a', light: '#5af0ba', dark: '#0e9c70', border: '#20352b' },
+      ocean: { main: '#38bdf8', light: '#7dd3fc', dark: '#0284c7', border: '#1e3a50' },
+      violet: { main: '#a78bfa', light: '#c4b5fd', dark: '#7c3aed', border: '#382b55' },
+      amber: { main: '#fbbf24', light: '#fcd34d', dark: '#d97706', border: '#4a3920' },
+      rose: { main: '#fb7185', light: '#fda4af', dark: '#e11d48', border: '#4b2933' },
+    }
+    const palette = palettes[savedAccent] || palettes.emerald
+    const root = document.documentElement
+    root.style.setProperty('--color-green', palette.main)
+    root.style.setProperty('--color-green-300', palette.light)
+    root.style.setProperty('--color-green-400', palette.light)
+    root.style.setProperty('--color-green-500', palette.main)
+    root.style.setProperty('--color-green-600', palette.dark)
+    root.style.setProperty('--color-border', palette.border)
+    root.style.setProperty('--color-border-light', palette.dark)
     let isMounted = true
 
     const applySession = (session: Awaited<ReturnType<typeof supabase.auth.getSession>>['data']['session']) => {
