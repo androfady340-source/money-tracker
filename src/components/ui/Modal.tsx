@@ -31,10 +31,10 @@ export function Modal({ isOpen, onClose, title, description, children, size = 'm
         onClick={onClose}
         aria-hidden="true"
       />
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 animate-in zoom-in-95 fade-in">
+      <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto p-3 sm:p-4 animate-in zoom-in-95 fade-in">
         <div
           className={cn(
-            'w-full bg-surface border border-border rounded-2xl shadow-elevated overflow-hidden',
+            'w-full max-h-[90dvh] overflow-y-auto overscroll-contain bg-surface border border-border rounded-2xl shadow-elevated',
             sizes[size]
           )}
           onClick={(e) => e.stopPropagation()}
