@@ -8,6 +8,7 @@ import { cn } from '../../lib/utils'
 import { ArrowDownLeft, ArrowUpLeft, Tag } from 'lucide-react'
 
 interface TransactionFormProps {
+  initialType?: 'income' | 'expense'
   initialData?: {
     type: 'income' | 'expense'
     amount: number
@@ -31,8 +32,8 @@ interface TransactionFormProps {
   onCancel: () => void
 }
 
-export function TransactionForm({ initialData, onSubmit, onCancel }: TransactionFormProps) {
-  const [type, setType] = useState<'income' | 'expense'>(initialData?.type || 'expense')
+export function TransactionForm({ initialData, initialType, onSubmit, onCancel }: TransactionFormProps) {
+  const [type, setType] = useState<'income' | 'expense'>(initialData?.type || initialType || 'expense')
   const [amount, setAmount] = useState(initialData?.amount?.toString() || '')
   const [categoryId, setCategoryId] = useState(initialData?.category_id || '')
   const [note, setNote] = useState(initialData?.note || '')
