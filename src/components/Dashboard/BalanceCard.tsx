@@ -8,7 +8,6 @@ import { MoneyRain } from '../MoneyAnimation'
 export function BalanceCard() {
   const { getBalance, getTotalIncome, getTotalExpense, transactions, showMoneyAnimation, lastMoneyEvent } = useStore()
   const balance=getBalance(), income=getTotalIncome(), expense=getTotalExpense()
-  const latest=transactions[0]
   const savingRate=income>0?Math.max(0,((income-expense)/income)*100):0
   return <>
     <MoneyRain trigger={showMoneyAnimation && lastMoneyEvent?.type === 'income'} type="income"/>
