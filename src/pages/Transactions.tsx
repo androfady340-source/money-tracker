@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useEffect, type ReactNode } from 'react'
 import { useStore } from '../store/useStore'
 import { Navbar } from '../components/Layout/Navbar'
 import { TransactionList } from '../components/Transactions/TransactionList'
@@ -78,7 +78,7 @@ export function TransactionsPage() {
   )
 }
 
-function StatCard({ label, value, icon, color }: { label: string; value: number; icon: React.ReactNode; color: string }) {
+function StatCard({ label, value, icon, color }: { label: string; value: number; icon: ReactNode; color: string }) {
   const colors: Record<string, string> = {
     gold: 'text-gold-400 bg-gold-500/10 border-gold-500/20',
     green: 'text-green-400 bg-green-500/10 border-green-500/20',
