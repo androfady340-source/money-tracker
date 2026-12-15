@@ -31,7 +31,7 @@ export function TransactionsPage() {
         {/* Stats Summary */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6 card-entrance stagger-1">
           <StatCard
-            label="إجمالي Transactions"
+            label="Total Transactions"
             value={transactions.length}
             icon={<ReceiptText className="h-5 w-5"/>}
             color="gold"
@@ -70,7 +70,7 @@ export function TransactionsPage() {
       <button
         onClick={() => window.location.href = '/transactions?action=add'}
         className="fab fixed bottom-6 right-6 lg:hidden z-40"
-        aria-label="Add Funds معاملة جديدة"
+        aria-label="New Transaction"
       >
         <Plus className="h-6 w-6"/>
       </button>
