@@ -30,8 +30,8 @@ export function GoalsPage() {
       <main className="pt-20 pb-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto relative z-10">
         {/* Header */}
         <div className="mb-8 card-entrance">
-          <h1 className="text-3xl md:text-4xl font-black text-text mb-2">أهداف الادخار</h1>
-          <p className="text-text-muted">خطط، ادخر، وحقق أحلامك المالية</p>
+          <h1 className="text-3xl md:text-4xl font-black text-text mb-2">Savings Goals</h1>
+          <p className="text-text-muted">Plan, save, and reach your financial goals</p>
         </div>
 
         {/* Summary Stats */}
@@ -43,13 +43,13 @@ export function GoalsPage() {
             color="gold"
           />
           <StatCard
-            label="مكتملة"
+            label="Completed"
             value={completedGoals}
             icon={<CheckCircle2 className="h-5 w-5"/>}
             color="green"
           />
           <StatCard
-            label="معدل الإنجاز"
+            label="Completion Rate"
             value={`${totalProgress.toFixed(0)}%`}
             icon={<ChartNoAxesCombined className="h-5 w-5"/>}
             color="blue"
