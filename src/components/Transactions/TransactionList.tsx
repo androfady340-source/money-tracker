@@ -1,8 +1,8 @@
 'use client'
 
 import { useStore } from '../../store/useStore'
-import { formatCurrency, formatRelativeTime, getCategoryById, CATEGORIES, parseLocalDate } from '../../lib/utils'
-import { Trash2, Edit2, Tag, Plus } from 'lucide-react'
+import { formatCurrency, getCategoryById, CATEGORIES, parseLocalDate } from '../../lib/utils'
+import { Trash2, Edit2, Tag, Plus, ArrowDownLeft, ArrowUpRight } from 'lucide-react'
 import { Card } from '../ui/Card'
 import { Button } from '../ui/Button'
 import { Modal, ConfirmDialog } from '../ui/Modal'
@@ -70,7 +70,7 @@ export function TransactionList() {
 
   // Group by date
   const groupedTransactions = filteredTransactions.reduce((acc, tx) => {
-    const dateKey = new Date(tx.date).toLocaleDateString('en-US', {
+    const dateKey = parseLocalDate(tx.date).toLocaleDateString('en-US', {
       weekday: 'long',
       year: 'numeric',
       month: 'long',
@@ -182,7 +182,7 @@ export function TransactionList() {
       <Modal
         isOpen={showForm}
         onClose={() => setShowForm(false)}
-        title="Add Funds New transaction"
+        title="New Transaction"
         size="md"
       >
         <TransactionForm
@@ -216,66 +216,30 @@ export function TransactionList() {
   )
 }
 
-function TransactionItem({
-  transaction,
-  index,
-  onEdit,
-  onDelete,
-}: {
-  transaction: any
-  index: number
-  onEdit: () => void
-  onDelete: () => void
-}) {
+function TransactionItem({ transaction, index, onEdit, onDelete }: { transaction: any; index: number; onEdit: () => void; onDelete: () => void }) {
   const category = getCategoryById(transaction.category_id, transaction.type)
   const isIncome = transaction.type === 'income'
-
   return (
-    <div
-      className={cn(
-        'transaction-item flex items-center gap-4 group',
-        isIncome ? 'income' : 'expense'
-      )}
-      style={{ animationDelay: `${index * 0.05}s` }}
-    >
-      <div
-        className={cn(
-          'w-12 h-12 rounded-xl flex items-center justify-center text-xl font-bold flex-shrink-0',
-          isIncome ? 'bg-green-500/20 text-green-400' : 'bg-red-500/20 text-red-400'
-        )}
-      >
-        <Tag className="h-5 w-5"/>
+    <div className={cn('transaction-item group flex items-center gap-3 sm:gap-4', isIncome ? 'income' : 'expense')} style={{ animationDelay: `${index * 0.05}s` }}>
+      <div className={cn('flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border', isIncome ? 'border-green-300/25 bg-green-400/15 text-green-300' : 'border-red-300/25 bg-red-400/15 text-red-300')}>
+        {isIncome ? <ArrowDownLeft className="h-6 w-6" /> : <ArrowUpRight className="h-6 w-6" />}
       </div>
-
-      <div className="flex-1 min-w-0">
-        <div className="flex items-center justify-between gap-2">
-          <p className="font-medium text-text truncate">{category?.name || transaction.category_id}</p>
-          <span
-            className={cn(
-              'font-black tabular-nums whitespace-nowrap',
-              isIncome ? 'text-green-400' : 'text-red-400'
-            )}
-          >
-            {isIncome ? '+' : '−'}{formatCurrency(transaction.amount)}
-          </span>
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <p className="truncate text-sm font-bold text-text sm:text-base">{category?.name || transaction.category_name || transaction.category_id}</p>
+          <span className={cn('rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider', isIncome ? 'border-green-300/25 bg-green-400/10 text-green-300' : 'border-red-300/25 bg-red-400/10 text-red-300')}>{isIncome ? 'MONEY IN' : 'MONEY OUT'}</span>
         </div>
-        <div className="flex items-center gap-3 mt-1">
-          <span className="text-xs text-text-dim">{formatRelativeTime(transaction.date)}</span>
-          {transaction.note && (
-            <span className="text-xs text-text-muted px-2 py-0.5 bg-surface rounded-full truncate max-w-[150px]">
-              {transaction.note}
-            </span>
-          )}
+        <div className="mt-1 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs text-text-muted">
+          <span>{parseLocalDate(transaction.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
+          {transaction.note && <span className="max-w-[220px] truncate rounded-md bg-white/[.045] px-2 py-0.5 text-text-muted">{transaction.note}</span>}
         </div>
       </div>
-
-      <div className="flex shrink-0 items-center gap-1 opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100">
-        <Button variant="ghost" size="sm" onClick={onEdit} className="p-1.5">
-          <Edit2 className="w-4 h-4" />
-        </Button>
-        <Button variant="ghost" size="sm" onClick={onDelete} className="p-1.5 text-red-400 hover:bg-red-500/10">
-          <Trash2 className="w-4 h-4" />
-        </Button>
+      <div className="flex shrink-0 flex-col items-end gap-2">
+        <span className={cn('text-base font-black tabular-nums sm:text-lg', isIncome ? 'text-green-300' : 'text-red-300')}>{isIncome ? '+' : '−'}{formatCurrency(transaction.amount)}</span>
+        <div className="flex items-center gap-1 opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100">
+          <Button variant="ghost" size="sm" onClick={onEdit} className="h-8 w-8 p-1.5" aria-label="Edit transaction"><Edit2 className="h-4 w-4" /></Button>
+          <Button variant="ghost" size="sm" onClick={onDelete} className="h-8 w-8 p-1.5 text-red-400 hover:bg-red-500/10" aria-label="Delete transaction"><Trash2 className="h-4 w-4" /></Button>
+        </div>
       </div>
     </div>
   )
