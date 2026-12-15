@@ -41,11 +41,11 @@ export function Modal({ isOpen, onClose, title, description, children, size = 'm
 
   return createPortal(
     <>
-      <button type="button" aria-label="Close dialog" tabIndex={-1} className="fixed inset-0 z-[100] cursor-default bg-black/80 backdrop-blur-md" onClick={onClose} />
-      <div className="fixed inset-0 z-[101] grid place-items-center overflow-y-auto overscroll-contain p-3 sm:p-6">
+      <button type="button" aria-label="Close dialog" tabIndex={-1} className="fixed inset-0 z-[9998] cursor-default bg-black/80 backdrop-blur-md" onClick={onClose} />
+      <div className="fixed inset-0 z-[9999] flex items-start justify-center overflow-y-auto overscroll-contain p-3 sm:p-6">
         <section
           className={cn(
-            'relative my-auto w-full max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-3rem)] overflow-y-auto overscroll-contain rounded-2xl border border-border bg-surface shadow-[0_30px_100px_rgba(0,0,0,.75)]',
+            'relative my-0 w-full max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-3rem)] shrink-0 overflow-x-hidden overflow-y-auto overscroll-y-contain rounded-2xl border border-border bg-surface shadow-[0_30px_100px_rgba(0,0,0,.75)]',
             sizes[size]
           )}
           onClick={(event) => event.stopPropagation()}
