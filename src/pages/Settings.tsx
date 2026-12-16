@@ -2,10 +2,11 @@
 
 import { useEffect, useState } from 'react'
 import { useStore } from '../store/useStore'
+import { Link } from 'react-router-dom'
 import { Navbar } from '../components/Layout/Navbar'
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/Card'
 import { Button } from '../components/ui/Button'
-import { Shield, Palette, Database, User, Trash2 } from 'lucide-react'
+import { Shield, Palette, Database, User, Trash2, LogOut, UserRoundPlus } from 'lucide-react'
 import { cn } from '../lib/utils'
 
 export function SettingsPage() {
@@ -34,6 +35,7 @@ export function SettingsPage() {
     localStorage.setItem('moneyflow-accent', accentTheme)
   }, [accentTheme])
   const [saving, setSaving] = useState(false)
+  const [signingOut, setSigningOut] = useState(false)
 
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -159,7 +161,7 @@ export function SettingsPage() {
                   </div>
                   <div>
                     <p className="text-xl font-semibold text-text">{user?.full_name || 'User'}</p>
-                    <p className="text-text-muted text-sm">Private session — no sign-in required</p>
+                    <p className="text-text-muted text-sm">{session?.user?.is_anonymous ? 'Private guest workspace' : session?.user?.email || 'Signed-in account'}</p>
                     <p className="text-xs text-text-dim mt-1">Workspace created {user ? new Date(user.created_at).toLocaleDateString('en-US') : 'Unknown'}</p>
                   </div>
                 </div>
@@ -181,9 +183,26 @@ export function SettingsPage() {
                   </label>
                 </div>
 
-                <Button type="submit" variant="primary" loading={saving} className="w-full sm:w-auto">
-                  Save Changes
-                </Button>
+                <div className="flex flex-wrap gap-3">
+                  <Button type="submit" variant="primary" loading={saving} className="w-full sm:w-auto">
+                    Save Changes
+                  </Button>
+                  {session?.user?.is_anonymous ? (
+                    <Link to="/auth" className="inline-flex items-center justify-center gap-2 rounded-xl border border-green-300/25 bg-green-300/10 px-5 py-3 text-sm font-bold text-green-200 transition hover:bg-green-300/15">
+                      <UserRoundPlus className="h-4 w-4" /> Create account
+                    </Link>
+                  ) : (
+                    <Button type="button" variant="secondary" loading={signingOut} className="w-full sm:w-auto" onClick={async () => {
+                      setSigningOut(true)
+                      const { supabase } = await import('../lib/supabase')
+                      const { error } = await supabase.auth.signOut()
+                      if (error) window.alert(error.message)
+                      setSigningOut(false)
+                    }}>
+                      <LogOut className="mr-2 h-4 w-4" /> Sign out
+                    </Button>
+                  )}
+                </div>
               </form>
             </CardContent>
           </Card>
@@ -266,8 +285,8 @@ export function SettingsPage() {
                     <Shield className="w-5 h-5 text-green-400" />
                   </div>
                   <div>
-                    <p className="font-medium text-text">Secure private session</p>
-                    <p className="text-sm text-text-muted">A private workspace is created automatically. No account or sign-in is required.</p>
+                    <p className="font-medium text-text">{session?.user?.is_anonymous ? 'Guest workspace' : 'Account security'}</p>
+                    <p className="text-sm text-text-muted">{session?.user?.is_anonymous ? 'Your current workspace is stored privately on this device session. Create an account to keep access across devices.' : 'Your workspace is connected to your signed-in account.'}</p>
                   </div>
                 </div>
               </div>
