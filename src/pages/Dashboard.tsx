@@ -14,12 +14,28 @@ type InstallPromptEvent = Event & { prompt: () => Promise<void>; userChoice: Pro
 
 export function Dashboard() {
   const { transactions, fetchTransactions, fetchGoals, showMoneyAnimation, lastMoneyEvent } = useStore()
-  const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null)
+  const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(() => (
+    (window as Window & { __moneyFlowInstallPrompt?: InstallPromptEvent }).__moneyFlowInstallPrompt ?? null
+  ))
+  const [showInstallHelp, setShowInstallHelp] = useState(false)
+
   useEffect(() => {
     fetchTransactions()
     fetchGoals()
-    const handler = (event: Event) => { event.preventDefault(); setInstallPrompt(event as InstallPromptEvent) }
+    const storedWindow = window as Window & { __moneyFlowInstallPrompt?: InstallPromptEvent }
+    if (storedWindow.__moneyFlowInstallPrompt) setInstallPrompt(storedWindow.__moneyFlowInstallPrompt)
+
+    const handler = (event: Event) => {
+      event.preventDefault()
+      const promptEvent = event as InstallPromptEvent
+      storedWindow.__moneyFlowInstallPrompt = promptEvent
+      setInstallPrompt(promptEvent)
+      setShowInstallHelp(false)
+    }
     window.addEventListener('beforeinstallprompt', handler)
+    window.addEventListener('moneyflow-install-available', () => {
+      if (storedWindow.__moneyFlowInstallPrompt) setInstallPrompt(storedWindow.__moneyFlowInstallPrompt)
+    })
     return () => window.removeEventListener('beforeinstallprompt', handler)
   }, [fetchTransactions, fetchGoals])
 
@@ -33,10 +49,17 @@ export function Dashboard() {
   const monthExpense = monthTransactions.filter(tx => tx.type === 'expense').reduce((sum, tx) => sum + tx.amount, 0)
 
   const installApp = async () => {
-    if (!installPrompt) return
+    if (!installPrompt) {
+      setShowInstallHelp(true)
+      return
+    }
+
     await installPrompt.prompt()
-    await installPrompt.userChoice
-    setInstallPrompt(null)
+    const choice = await installPrompt.userChoice
+    if (choice.outcome === 'accepted') {
+      ;(window as Window & { __moneyFlowInstallPrompt?: InstallPromptEvent }).__moneyFlowInstallPrompt = undefined
+      setInstallPrompt(null)
+    }
   }
 
   return (
@@ -55,10 +78,15 @@ export function Dashboard() {
             <p className="mt-3 max-w-xl text-sm leading-7 text-text-muted md:text-base">Every income, every expense, and every financial decision in one place. Your money, made clear.</p>
           </div>
           <div className="flex flex-wrap items-center gap-3 card-entrance stagger-1">
-            {installPrompt && <Button onClick={installApp} className="gap-2"><Download className="h-4 w-4" /> Install App</Button>}
+            <Button onClick={installApp} className="gap-2"><Download className="h-4 w-4" /> Install App</Button>
             <Button variant="secondary" onClick={() => window.location.href = '/transactions?action=add'} className="gap-2"><Plus className="h-4 w-4" /> Add Transaction</Button>
           </div>
         </section>
+        {showInstallHelp && (
+          <div className="mb-6 rounded-xl border border-green-400/20 bg-green-400/5 px-4 py-3 text-sm text-text-muted" role="status">
+            To install MoneyFlow, open your browser menu and choose <strong className="text-green-300">Install MoneyFlow</strong> or <strong className="text-green-300">Add to Home screen</strong>.
+          </div>
+        )}
 
         <section className="mb-7 grid gap-5 xl:grid-cols-[1.55fr_.85fr]">
           <BalanceCard />
