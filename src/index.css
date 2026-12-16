@@ -78,7 +78,7 @@ button{cursor:pointer}
 .progress-ring{transform:rotate(-90deg)}.progress-ring-circle{transition:stroke-dashoffset .8s cubic-bezier(.34,1.56,.64,1);filter:drop-shadow(0 0 8px currentColor)}
 .fab{width:62px;height:62px;border-radius:22px;background:linear-gradient(135deg,#39e4aa,#0d9e70);color:#03130c;box-shadow:0 14px 36px rgba(32,214,154,.28);transition:transform .25s,box-shadow .25s}
 .fab:hover{transform:translateY(-4px) rotate(4deg);box-shadow:0 18px 42px rgba(32,214,154,.38)}
-.input-field{width:100%;border:1px solid var(--color-border);border-radius:13px;padding:13px 15px;background:#0b120f;color:var(--color-text);transition:.2s}
+.input-field{width:100%;border:1px solid var(--color-border);border-radius:13px;padding:13px 15px;background:#0b120f;color:var(--color-text);transition:.2s}.input-field.password-input{padding-right:48px}
 .input-field:focus{outline:none;border-color:#20d69a;box-shadow:0 0 0 3px rgba(32,214,154,.12)}
 .input-field::placeholder{color:var(--color-text-dim)}
 .btn-primary{background:linear-gradient(135deg,#39e4aa,#0d9e70);color:#03130c;font-weight:750;border-radius:13px;padding:12px 22px;box-shadow:0 8px 22px rgba(32,214,154,.17);transition:.25s}
