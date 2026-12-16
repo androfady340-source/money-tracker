@@ -6,6 +6,7 @@ import { Dashboard } from './pages/Dashboard'
 import { TransactionsPage } from './pages/Transactions'
 import { GoalsPage } from './pages/Goals'
 import { SettingsPage } from './pages/Settings'
+import { AuthPage } from './pages/Auth'
 import { Loader2 } from 'lucide-react'
 
 function LoadingScreen() {
@@ -26,7 +27,7 @@ function LoadingScreen() {
 }
 
 function App() {
-  const { setSession, setUser, fetchTransactions, fetchGoals } = useStore()
+  const { setSession, setUser, fetchTransactions, fetchGoals, session } = useStore()
   const [isLoading, setIsLoading] = useState(true)
   const [authError, setAuthError] = useState<string | null>(null)
 
@@ -87,15 +88,13 @@ function App() {
         if (session) {
           applySession(session)
         } else {
-          // Create a private Supabase anonymous account instead of showing a login screen.
-          const { data, error } = await supabase.auth.signInAnonymously()
-          if (error) throw error
-          applySession(data.session)
+          setSession(null)
+          setUser(null)
         }
       } catch (error) {
         console.error('Unable to initialize MoneyFlow session:', error)
         if (isMounted) {
-          setAuthError('Unable to initialize your workspace. Check your Supabase environment variables and enable Anonymous Sign-Ins.')
+          setAuthError('Unable to initialize your workspace. Check your Supabase environment variables and try again.')
         }
       } finally {
         if (isMounted) setIsLoading(false)
@@ -127,11 +126,12 @@ function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<Dashboard />} />
-        <Route path="/transactions" element={<TransactionsPage />} />
-        <Route path="/goals" element={<GoalsPage />} />
-        <Route path="/settings" element={<SettingsPage />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route path="/auth" element={<AuthPage />} />
+        <Route path="/" element={session ? <Dashboard /> : <Navigate to="/auth" replace />} />
+        <Route path="/transactions" element={session ? <TransactionsPage /> : <Navigate to="/auth" replace />} />
+        <Route path="/goals" element={session ? <GoalsPage /> : <Navigate to="/auth" replace />} />
+        <Route path="/settings" element={session ? <SettingsPage /> : <Navigate to="/auth" replace />} />
+        <Route path="*" element={<Navigate to={session ? "/" : "/auth"} replace />} />
       </Routes>
     </BrowserRouter>
   )
