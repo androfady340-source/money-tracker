@@ -1,6 +1,6 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
-import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail, ShieldCheck, Wallet } from 'lucide-react'
+import { ArrowRight, Eye, EyeOff, ShieldCheck, Wallet } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { useStore } from '../store/useStore'
 
@@ -18,6 +18,19 @@ export function AuthPage() {
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
 
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    const oauthError = params.get('error_description') || params.get('error')
+    if (oauthError) {
+      setError(decodeURIComponent(oauthError.replace(/\+/g, ' ')))
+      params.delete('error')
+      params.delete('error_code')
+      params.delete('error_description')
+      const query = params.toString()
+      window.history.replaceState({}, document.title, `${window.location.pathname}${query ? `?${query}` : ''}${window.location.hash}`)
+    }
+  }, [])
+
   if (session?.user && !session.user.is_anonymous) return <Navigate to="/" replace />
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -31,7 +44,7 @@ export function AuthPage() {
         if (updateError) throw updateError
         setNotice(data.user?.email_confirmed_at
           ? 'Your workspace is now connected to your email and password.'
-          : 'Check your inbox to confirm your email. Your existing workspace data stays محفوظ.')
+          : 'Check your inbox to confirm your email. Your existing workspace data will stay connected.')
         return
       }
 
@@ -126,11 +139,11 @@ export function AuthPage() {
             <form onSubmit={handleSubmit} className="space-y-4">
               <label className="block">
                 <span className="mb-2 block text-xs font-bold tracking-wide text-[#c2d0c7]">Email address</span>
-                <span className="relative block"><Mail className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#61756a]" /><input type="email" required autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" className="input-field pl-11" /></span>
+                <input type="email" required autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="name@example.com" className="input-field" />
               </label>
               <label className="block">
                 <span className="mb-2 block text-xs font-bold tracking-wide text-[#c2d0c7]">Password</span>
-                <span className="relative block"><LockKeyhole className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#61756a]" /><input type={showPassword ? 'text' : 'password'} required minLength={6} autoComplete={session?.user?.is_anonymous || mode === 'signup' ? 'new-password' : 'current-password'} value={password} onChange={(event) => setPassword(event.target.value)} placeholder="At least 6 characters" className="input-field pl-11 pr-12" /><button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-4 top-1/2 -translate-y-1/2 text-[#61756a] hover:text-white" aria-label={showPassword ? 'Hide password' : 'Show password'}>{showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</button></span>
+                <span className="relative block"><input type={showPassword ? 'text' : 'password'} required minLength={6} autoComplete={session?.user?.is_anonymous || mode === 'signup' ? 'new-password' : 'current-password'} value={password} onChange={(event) => setPassword(event.target.value)} placeholder={mode === 'signin' ? 'Enter your password' : 'At least 6 characters'} className="input-field password-input" /><button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-4 top-1/2 -translate-y-1/2 text-[#61756a] hover:text-white" aria-label={showPassword ? 'Hide password' : 'Show password'}>{showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</button></span>
               </label>
               {error && <p role="alert" className="rounded-xl border border-red-400/20 bg-red-400/10 px-4 py-3 text-sm leading-6 text-red-300">{error}</p>}
               {notice && <p role="status" className="rounded-xl border border-green-400/20 bg-green-400/10 px-4 py-3 text-sm leading-6 text-green-200">{notice}</p>}
