@@ -22,7 +22,7 @@ export function AuthPage() {
     const params = new URLSearchParams(window.location.search)
     const oauthError = params.get('error_description') || params.get('error')
     if (oauthError) {
-      setError(decodeURIComponent(oauthError.replace(/\+/g, ' ')))
+      setError(oauthError)
       params.delete('error')
       params.delete('error_code')
       params.delete('error_description')
