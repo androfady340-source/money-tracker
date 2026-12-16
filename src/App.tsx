@@ -63,7 +63,7 @@ function App() {
         currency: 'EGP',
         created_at: session.user.created_at,
       })
-      if (currentSession.user.is_anonymous) {
+      if (session.user.is_anonymous) {
         useStore.setState({ transactions: [], goals: [] })
         return
       }
