@@ -30,6 +30,7 @@ function App() {
   const { setSession, setUser, fetchTransactions, fetchGoals, session } = useStore()
   const [isLoading, setIsLoading] = useState(true)
   const [authError, setAuthError] = useState<string | null>(null)
+  const isAuthenticated = Boolean(session?.user && !session.user.is_anonymous)
 
   useEffect(() => {
     const savedAccent = localStorage.getItem('moneyflow-accent') || 'emerald'
@@ -62,6 +63,11 @@ function App() {
         currency: 'EGP',
         created_at: session.user.created_at,
       })
+      if (currentSession.user.is_anonymous) {
+        useStore.setState({ transactions: [], goals: [] })
+        return
+      }
+
       // Defer data requests until after the auth callback releases Supabase's auth lock.
       window.setTimeout(() => {
         if (isMounted) {
@@ -72,11 +78,12 @@ function App() {
     }
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
-      if (event === 'SIGNED_IN' && session) {
+      if ((event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED') && session) {
         applySession(session)
       } else if (event === 'SIGNED_OUT') {
         setSession(null)
         setUser(null)
+        useStore.setState({ transactions: [], goals: [] })
       }
     })
 
@@ -90,6 +97,7 @@ function App() {
         } else {
           setSession(null)
           setUser(null)
+          useStore.setState({ transactions: [], goals: [] })
         }
       } catch (error) {
         console.error('Unable to initialize MoneyFlow session:', error)
@@ -126,12 +134,12 @@ function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/auth" element={<AuthPage />} />
-        <Route path="/" element={session ? <Dashboard /> : <Navigate to="/auth" replace />} />
-        <Route path="/transactions" element={session ? <TransactionsPage /> : <Navigate to="/auth" replace />} />
-        <Route path="/goals" element={session ? <GoalsPage /> : <Navigate to="/auth" replace />} />
-        <Route path="/settings" element={session ? <SettingsPage /> : <Navigate to="/auth" replace />} />
-        <Route path="*" element={<Navigate to={session ? "/" : "/auth"} replace />} />
+        <Route path="/auth" element={isAuthenticated ? <Navigate to="/" replace /> : <AuthPage />} />
+        <Route path="/" element={isAuthenticated ? <Dashboard /> : <Navigate to="/auth" replace />} />
+        <Route path="/transactions" element={isAuthenticated ? <TransactionsPage /> : <Navigate to="/auth" replace />} />
+        <Route path="/goals" element={isAuthenticated ? <GoalsPage /> : <Navigate to="/auth" replace />} />
+        <Route path="/settings" element={isAuthenticated ? <SettingsPage /> : <Navigate to="/auth" replace />} />
+        <Route path="*" element={<Navigate to={isAuthenticated ? "/" : "/auth"} replace />} />
       </Routes>
     </BrowserRouter>
   )
